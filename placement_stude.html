@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Head Portal - Student Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            --dept-dark-bg: #121217;
+            --dept-card-bg: #1c1c24;
+            --dept-primary: #38e4a9;     /* Green (Active/Accent/Good) */
+            --dept-secondary: #8c52ff;   /* Purple */
+            --dept-danger: #ff5757;      /* Red */
+            --dept-info: #35b3ee;        /* Blue (Contact/View) */
+            --dept-text: #e0e0e0;
+            --dept-subtext: #a0a0a0;
+            --dept-border: rgba(255, 255, 255, 0.08);
+            --rank-color: #f5c71a;        /* Yellow/Gold for Points */
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--dept-dark-bg); color: var(--dept-text); }
+        .container-fluid { padding: 30px 40px; }
+        .portal-header { background-color: var(--dept-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--dept-border); }
+        
+        .secondary-nav { background-color: var(--dept-card-bg); padding: 0 40px; border-bottom: 1px solid var(--dept-border); margin-bottom: 30px; }
+        .nav-item-link { color: var(--dept-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px; }
+        .nav-item-link.active-tab { color: var(--dept-primary); border-bottom: 3px solid var(--dept-primary); background-color: var(--dept-dark-bg); }
+
+        /* Page specific styles */
+        .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+        btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+
+        /* Student Table */
+        .student-table-container { background-color: var(--dept-card-bg); border-radius: 8px; overflow-x: auto; border: 1px solid var(--dept-border); }
+        .student-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1000px; }
+        .student-table th { color: var(--dept-subtext); font-weight: 500; font-size: 0.9rem; padding: 15px 20px; border-bottom: 1px solid var(--dept-border); text-align: left; }
+        .student-table td { padding: 12px 20px; font-size: 0.95rem; border-bottom: 1px solid var(--dept-border); vertical-align: middle; }
+
+        .points-badge { background-color: rgba(245, 199, 26, 0.1); color: var(--rank-color); font-weight: 600; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; white-space: nowrap; }
+        
+        .action-btns button { 
+            background: none; border: none; font-size: 1.1rem; padding: 0 5px; opacity: 0.8; 
+            transition: color 0.2s, opacity 0.2s;
+        }
+        .action-btns .btn-contact { color: var(--dept-info); }
+        .action-btns .btn-contact:hover { color: var(--dept-primary); opacity: 1; }
+        .action-btns .btn-view { color: var(--dept-subtext); }
+        .action-btns .btn-view:hover { color: var(--dept-info); opacity: 1; }
+
+        /* Modal Styling */
+        .modal-content { background-color: var(--dept-card-bg); color: var(--dept-text); border: 1px solid var(--dept-border); border-radius: 8px; }
+        .modal-details-title { color: var(--dept-primary); font-weight: 600; margin-bottom: 15px; }
+        .modal-detail-item strong { color: var(--dept-subtext); display: inline-block; width: 120px; }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+        .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <div class="portal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="portal-name">Institute Nexus</span>
+            <span class="portal-subtext">Dept. Head Portal</span>
+
+        </div>
+        <div class="user-profile d-flex align-items-center">
+            <span class="me-3">Dr. Amit Kumar</span>
+            <div class="user-avatar" style="background-color: var(--dept-secondary);"></div>
+            <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Secondary Navigation -->
+    <div class="secondary-nav">
+        <div class="d-flex">
+            <a href="/placement.html" class="nav-item-link">Certificates</a>
+            <a href="/placement_notice.html" class="nav-item-link">Notices</a>
+            <a href="/placement_place.html" class="nav-item-link">Placements</a>
+            <a href="/placement_meet.html" class="nav-item-link">Meetings</a> 
+            <a href="/placement_stude.html" class="nav-item-link active-tab">Students</a>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+
+        <!-- Header -->
+        <div class="page-header-action">
+            <h1>Department Student Overview</h1>
+        </div>
+
+        <!-- Student Table -->
+        <div class="student-table-container mb-5">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Roll No</th>
+                        <th style="width: 20%;">Name</th>
+                        <th style="width: 15%;">Year</th>
+                        <th style="width: 10%;">Points</th>
+                        <th style="width: 10%;">Certs</th>
+                        <th style="width: 10%;">Projects</th>
+                        <th style="width: 15%;">Placement Status</th>
+                        <th style="width: 10%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                    <!-- Table data populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- Student Details Modal -->
+    <div class="modal fade" id="studentDetailsModal" tabindex="-1" aria-labelledby="studentDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="studentDetailsModalLabel">Student Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h4 class="modal-details-title" id="modalStudentName"></h4>
+                    <div class="modal-detail-item"><strong>Roll No:</strong> <span id="modalRollNo"></span></div>
+                    <div class="modal-detail-item"><strong>Email:</strong> <span id="modalEmail"></span></div>
+                    <div class="modal-detail-item"><strong>Year:</strong> <span id="modalYear"></span></div>
+                    <div class="modal-detail-item"><strong>Placement Status:</strong> <span id="modalPlacementStatus"></span></div>
+                    
+                    <h5 class="mt-4" style="color: var(--dept-info);">Performance Summary</h5>
+                    <div class="modal-detail-item"><strong>Total Points:</strong> <span id="modalPoints" style="font-weight: 600;"></span></div>
+                    <div class="modal-detail-item"><strong>Certificates:</strong> <span id="modalCerts"></span></div>
+                    <div class="modal-detail-item"><strong>Projects:</strong> <span id="modalProjects"></span></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary btn-contact-modal" onclick="contactStudentFromModal()" style="background-color: var(--dept-info); border-color: var(--dept-info);">Contact</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Student Modal (Reused from Certificates Page) -->
+    <div class="modal fade" id="contactStudentModal" tabindex="-1" aria-labelledby="contactStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="contactStudentModalLabel">Contact Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Click the button below to draft an email to <strong id="contactName"></strong>.</p>
+                    <p>Email Address: <strong id="contactEmail" style="color: var(--dept-primary);"></strong></p>
+                    <a id="emailLink" href="#" class="btn btn-primary" target="_blank" style="background-color: var(--dept-info); border-color: var(--dept-info);">
+                        <i class="bi bi-envelope-fill me-2"></i> Open Email Client
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Mock data for department students
+        const studentData = [
+            { rollNo: "CS2021001", name: "Priya Sharma", year: 3, points: 850, certs: 5, projects: 3, email: "priya.sharma@dept.edu", placementStatus: "Placed (Google)" },
+            { rollNo: "CS2021002", name: "Rahul Verma", year: 3, points: 720, certs: 4, projects: 2, email: "rahul.verma@dept.edu", placementStatus: "Interviewing (TCS)" },
+            { rollNo: "CS2021003", name: "Ananya Patel", year: 3, points: 680, certs: 3, projects: 4, email: "ananya.patel@dept.edu", placementStatus: "Eligible" },
+            { rollNo: "CS2021004", name: "Vikram Singh", year: 2, points: 560, certs: 3, projects: 2, email: "vikram.singh@dept.edu", placementStatus: "Research Focused" },
+            { rollNo: "CS2021005", name: "Kavya Reddy", year: 4, points: 920, certs: 6, projects: 5, email: "kavya.reddy@dept.edu", placementStatus: "Placed (Amazon)" },
+            { rollNo: "CS2022001", name: "Aditya Mehta", year: 2, points: 450, certs: 2, projects: 2, email: "aditya.mehta@dept.edu", placementStatus: "Not Eligible" },
+        ];
+        
+        let currentStudentEmail = ""; // Global variable to hold email for contact modal
+
+        // Function to populate the table
+        function populateTable() {
+            const tbody = document.getElementById('studentTableBody');
+            let html = '';
+            
+            studentData.forEach(student => {
+                html += `
+                    <tr>
+                        <td>${student.rollNo}</td>
+                        <td>${student.name}</td>
+                        <td>Year ${student.year}</td>
+                        <td><span class="points-badge">${student.points} pts</span></td>
+                        <td>${student.certs}</td>
+                        <td>${student.projects}</td>
+                        <td>${student.placementStatus}</td>
+                        <td class="action-btns">
+                            <button class="btn-view" data-bs-toggle="modal" data-bs-target="#studentDetailsModal" onclick="viewStudentDetails('${student.rollNo}')"><i class="bi bi-eye"></i></button>
+                            <button class="btn-contact" onclick="contactStudent('${student.name}', '${student.email}')"><i class="bi bi-envelope"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Function to populate the Student Details modal
+        function viewStudentDetails(rollNo) {
+            const student = studentData.find(s => s.rollNo === rollNo);
+            if (student) {
+                document.getElementById('modalStudentName').innerText = student.name;
+                document.getElementById('modalRollNo').innerText = student.rollNo;
+                document.getElementById('modalEmail').innerText = student.email;
+                document.getElementById('modalYear').innerText = `Year ${student.year}`;
+                document.getElementById('modalPlacementStatus').innerText = student.placementStatus;
+                document.getElementById('modalPoints').innerText = `${student.points} pts`;
+                document.getElementById('modalCerts').innerText = student.certs;
+                document.getElementById('modalProjects').innerText = student.projects;
+                currentStudentEmail = student.email; // Set global email for contact function
+            }
+        }
+        
+        // Function to set up the Contact Modal
+        function contactStudent(name, email) {
+            const contactModalEl = document.getElementById('contactStudentModal');
+            document.getElementById('contactName').textContent = name;
+            document.getElementById('contactEmail').textContent = email;
+            document.getElementById('emailLink').href = `mailto:${email}?subject=Regarding Your Academic Performance`;
+            
+            const contactModal = new bootstrap.Modal(contactModalEl);
+            contactModal.show();
+        }
+        
+        // Function to link Contact button inside the Details Modal
+        function contactStudentFromModal() {
+            const studentName = document.getElementById('modalStudentName').textContent;
+            contactStudent(studentName, currentStudentEmail);
+        }
+
+
+        // Initialize the table on page load
+        document.addEventListener('DOMContentLoaded', populateTable);
+    </script>
+</body>
+</html>

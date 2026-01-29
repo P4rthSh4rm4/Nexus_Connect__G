@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Manage Teachers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --admin-dark-bg: #121217;
+            --admin-card-bg: #1c1c24;
+            --admin-primary: #38e4a9;
+            --admin-secondary: #8c52ff;
+            --admin-danger: #ff5757;
+            --admin-info: #35b3ee;
+            --admin-text: #e0e0e0;
+            --admin-subtext: #a0a0a0;
+            --admin-border: rgba(255, 255, 255, 0.08);
+            --rank-color: #f5c71a;
+        }
+        html, body { background-color: var(--admin-dark-bg); color: var(--admin-text);}
+        body { font-family: 'Poppins', sans-serif; }
+        .container-fluid { padding: 30px 40px; }
+        .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border);}
+        .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--admin-text);}
+        .portal-subtext { color: var(--admin-subtext); font-size: 0.8rem; margin-left: 10px;}
+        .user-profile { font-weight: 600; color: var(--admin-text);}
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+        .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 30px; }
+        .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+        .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg);}
+        .page-header-action { display: flex; align-items: center; flex-wrap:wrap; margin-bottom: 30px;}
+        .page-header-action h1 { font-size: 1.8rem; font-weight: 600; margin-right: 290px; }
+        .search-bar {
+            min-width: 260px; max-width: 340px; background: var(--admin-dark-bg);
+            border: 2px solid var(--admin-primary); border-radius: 7px; color: var(--admin-text);
+            font-size: 1.07rem; padding: 8px 15px 8px 35px; font-weight: 500; outline: none;
+            margin-right: 16px; margin-left: 18px;
+            background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/search.svg");
+            background-repeat: no-repeat; background-position: 9px 9px; background-size: 18px 18px;
+            transition: border .14s;
+        }
+                .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+
+        .search-bar:focus { border-color: var(--admin-secondary); }
+        .btn-add-teacher {
+            background-color: var(--admin-primary); color: var(--admin-dark-bg); font-weight: 600; border: none; padding: 10px 20px; border-radius: 6px;
+        }
+        .dept-dropdown {
+            margin-right: 16px; border-radius: 7px; border: 2px solid var(--admin-primary);
+            font-size: 1.07rem; color: var(--admin-text); background: var(--admin-dark-bg);
+            padding: 7px 18px 7px 14px; font-weight: 600;
+            transition: border .14s, color .13s;
+        }
+        .dept-dropdown:focus { outline:none; border-color:var(--admin-secondary);}
+        .teacher-table-container { background-color: var(--admin-card-bg); border-radius: 8px; overflow-x: auto; }
+        .teacher-table { min-width: 900px; width: 100%; border-collapse: separate; border-spacing: 0; color: var(--admin-text); }
+        .teacher-table th { color: var(--admin-subtext); font-weight: 500; font-size: 0.9rem; padding: 15px 20px; border-bottom: 1px solid var(--admin-border); text-align: left; background:var(--admin-card-bg);}
+        .teacher-table td { padding: 12px 20px; font-size: 0.95rem; border-bottom: 1px solid var(--admin-border); vertical-align: middle; background:var(--admin-card-bg);}
+        .teacher-table tbody tr:last-child td { border-bottom: none; }
+        .students-count { font-weight: 600; color: var(--admin-info); }
+        .action-btns button { background: none; border: none; color: var(--admin-subtext); font-size: 1.1rem; margin-left: 10px; padding: 0; }
+        .action-btns .btn-view:hover { color: var(--admin-primary); }
+        .action-btns .btn-delete:hover { color: var(--admin-danger); }
+        .modal-content { background-color: var(--admin-card-bg); color: var(--admin-text); border: 1px solid var(--admin-border); border-radius: 8px; }
+        .form-control, .form-select { background-color: var(--admin-dark-bg); border: 1px solid var(--admin-border); color: var(--admin-text); padding: 10px 15px; border-radius: 6px; }
+        .form-control:focus { border-color: var(--admin-primary); box-shadow: 0 0 0 0.25rem rgba(56, 228, 169, 0.25); }
+        .btn-modal-cancel { background-color: var(--admin-dark-bg); color: var(--admin-subtext); border: 1px solid var(--admin-subtext); }
+        .btn-modal-primary { background-color: var(--admin-primary); color: var(--admin-dark-bg); font-weight: 600; }
+        .details-label { color: var(--admin-subtext); font-size: 0.9rem; margin-bottom: 5px; }
+        .details-value { font-weight: 500; font-size: 1rem; margin-bottom: 15px; }
+        .stats-summary { display: flex; justify-content: space-around; padding: 15px 0; margin-top: 20px; border-top: 1px solid var(--admin-border); }
+        .stat-number { font-size: 1.5rem; font-weight: 700; line-height: 1.2;}
+        .stat-label-sm { font-size: 0.8rem; color: var(--admin-subtext);}
+        .stat-students { color: var(--admin-info);}
+        .stat-subjects { color: var(--admin-primary);}
+        .stat-projects-supervised { color: var(--admin-secondary);}
+        @media (max-width: 900px) {.container-fluid{padding:15px 2vw;}}
+        @media (max-width:600px) {.page-header-action{flex-direction:column;align-items:flex-start;}.search-bar,.dept-dropdown{margin-left:0;margin-bottom:12px;}}
+    </style>
+</head>
+<body>
+    <div class="portal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="portal-name">Institute Nexus</span>
+            <span class="portal-subtext">Admin Portal</span>
+        </div>
+        <div class="user-profile d-flex align-items-center">
+            <span class="me-3">Admin User</span>
+            <div class="user-avatar" style="background-color: var(--admin-secondary);"></div>
+            <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+    <div class="secondary-nav">
+        <div class="d-flex">
+            <a href="/admin.html" class="nav-item-link">Analytics</a>
+            <a href="/admin_stud.html" class="nav-item-link">Students</a>
+            <a href="/admin_teach.html" class="nav-item-link active-tab">Teachers</a>
+            <a href="/admin_att.html" class="nav-item-link">Attendance</a>
+            <a href="/admin_cert.html" class="nav-item-link">Certificates</a>
+            <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+            <a href="/admin_proj.html" class="nav-item-link">Projects</a>
+            <a href="/admin_intern.html" class="nav-item-link">Internships</a>
+            <a href="/admin_place.html" class="nav-item-link">Placements</a>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="page-header-action">
+            <h1>Manage Teachers</h1>
+            <input type="text" id="teacherSearch" class="search-bar" placeholder="Search by name or Emp ID">
+            <select id="deptDropdown" class="dept-dropdown">
+                <option value="All">All Departments</option>
+            </select>
+            <button class="btn-add-teacher ms-auto" data-bs-toggle="modal" data-bs-target="#addTeacherModal">
+                <i class="bi bi-plus-circle-fill"></i> Add Teacher
+            </button>
+        </div>
+        <div class="teacher-table-container mb-5">
+            <table class="teacher-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Emp ID</th>
+                        <th style="width: 25%;">Name</th>
+                        <th style="width: 20%;">Department</th>
+                        <th style="width: 20%;">Subject</th>
+                        <th style="width: 10%;">Students</th>
+                        <th style="width: 15%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="teacherTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="modal fade" id="addTeacherModal" tabindex="-1" aria-labelledby="addTeacherModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addTeacherModalLabel">Add New Teacher</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addTeacherForm">
+                        <div class="mb-3">
+                            <label for="teacherName" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="teacherName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="teacherEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="teacherEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="empId" class="form-label">Employee ID</label>
+                            <input type="text" class="form-control" id="empId" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="department" class="form-label">Department</label>
+                            <input type="text" class="form-control" id="department" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject</label>
+                            <input type="text" class="form-control" id="subject" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="students" class="form-label">Students</label>
+                            <input type="number" class="form-control" id="students" min="0" max="1000" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-modal-primary" id="saveTeacherBtn">Add Teacher</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="teacherDetailsModal" tabindex="-1" aria-labelledby="teacherDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="teacherDetailsModalLabel">Teacher Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="details-section-info">
+                        <div class="details-label">Name</div>
+                        <div class="details-value" id="modalTeacherName"></div>
+                        <div class="details-label">Email</div>
+                        <div class="details-value" id="modalTeacherEmail"></div>
+                        <div class="details-label">Employee ID</div>
+                        <div class="details-value" id="modalEmpId"></div>
+                        <div class="details-label">Department</div>
+                        <div class="details-value" id="modalDepartment"></div>
+                        <div class="details-label">Primary Subject</div>
+                        <div class="details-value" id="modalSubject"></div>
+                    </div>
+                    <div class="stats-summary">
+                        <div class="stat-item">
+                            <div class="stat-number stat-students" id="modalStudents"></div>
+                            <div class="stat-label-sm">Students Taught</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number stat-subjects" id="modalSubjectsTaught">3</div>
+                            <div class="stat-label-sm">Total Subjects</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number stat-projects-supervised" id="modalProjectsSupervised">12</div>
+                            <div class="stat-label-sm">Projects Supervised</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function getPreExistingTeachers() {
+            return [
+                // --- 87 teachers as required ---
+
+                // Feel free to adjust these for diversity – IDs, names, depts, subjects, emails are unique
+                { empId: "EMP001", name: "Dr. Amit Kumar", dept: "Computer Science", subject: "Data Structures", students: 45, email: "amit.kumar@inst.edu" },
+                { empId: "EMP002", name: "Prof. Sneha Reddy", dept: "Mechanical", subject: "Thermodynamics", students: 23, email: "sneha.reddy@inst.edu" },
+                { empId: "EMP003", name: "Dr. Rajesh Sharma", dept: "Electronics", subject: "Network Analysis", students: 30, email: "rajesh.sharma@inst.edu" },
+                { empId: "EMP004", name: "Prof. Meera Nair", dept: "Chemistry", subject: "Organic Chemistry", students: 28, email: "meera.nair@inst.edu" },
+                { empId: "EMP005", name: "Dr. Vikram Singh", dept: "Physics", subject: "Classical Mechanics", students: 32, email: "vikram.singh@inst.edu" },
+                { empId: "EMP006", name: "Prof. Kavita Desai", dept: "Mathematics", subject: "Calculus", students: 41, email: "kavita.desai@inst.edu" },
+                { empId: "EMP007", name: "Dr. Arjun Patel", dept: "Computer Science", subject: "Algorithms", students: 50, email: "arjun.patel@inst.edu" },
+                { empId: "EMP008", name: "Prof. Priya Gupta", dept: "Management", subject: "Business Analytics", students: 67, email: "priya.gupta@inst.edu" },
+                { empId: "EMP009", name: "Dr. Anil Kapoor", dept: "Mechanical", subject: "Machine Design", students: 26, email: "anil.kapoor@inst.edu" },
+                { empId: "EMP010", name: "Prof. Reema Das", dept: "Electronics", subject: "Digital Systems", students: 22, email: "reema.das@inst.edu" },
+                { empId: "EMP011", name: "Prof. Tarun Joshi", dept: "Computer Science", subject: "Operating Systems", students: 44, email: "tarun.joshi@inst.edu" },
+                { empId: "EMP012", name: "Dr. Seema Bhatia", dept: "Chemistry", subject: "Physical Chemistry", students: 29, email: "seema.bhatia@inst.edu" },
+                { empId: "EMP013", name: "Prof. Tushar Malhotra", dept: "Management", subject: "Marketing", students: 24, email: "tushar.malhotra@inst.edu" },
+                { empId: "EMP014", name: "Dr. Harshita Rao", dept: "Electronics", subject: "Microprocessors", students: 33, email: "harshita.rao@inst.edu" },
+                { empId: "EMP015", name: "Prof. Ajay Singh", dept: "Mechanical", subject: "Fluid Mechanics", students: 27, email: "ajay.singh@inst.edu" },
+                { empId: "EMP016", name: "Prof. Chirag Verma", dept: "Physics", subject: "Electrodynamics", students: 22, email: "chirag.verma@inst.edu" },
+                { empId: "EMP017", name: "Dr. Radhika Sinha", dept: "Mathematics", subject: "Linear Algebra", students: 39, email: "radhika.sinha@inst.edu" },
+                { empId: "EMP018", name: "Prof. Manish Saini", dept: "Computer Science", subject: "Web Development", students: 38, email: "manish.saini@inst.edu" },
+                { empId: "EMP019", name: "Prof. Sudha Shah", dept: "Electronics", subject: "Communication Systems", students: 36, email: "sudha.shah@inst.edu" },
+                { empId: "EMP020", name: "Dr. Mohit Aggarwal", dept: "Chemistry", subject: "Inorganic Chemistry", students: 19, email: "mohit.aggarwal@inst.edu" },
+                { empId: "EMP021", name: "Prof. Sunita Goyal", dept: "Mathematics", subject: "Probability", students: 28, email: "sunita.goyal@inst.edu" },
+                { empId: "EMP022", name: "Dr. Deepak Mehra", dept: "Management", subject: "HR Management", students: 42, email: "deepak.mehra@inst.edu" },
+                { empId: "EMP023", name: "Prof. Nisha Tiwari", dept: "Computer Science", subject: "Database Systems", students: 40, email: "nisha.tiwari@inst.edu" },
+                { empId: "EMP024", name: "Dr. Rakesh Gupta", dept: "Physics", subject: "Quantum Physics", students: 35, email: "rakesh.gupta@inst.edu" },
+                { empId: "EMP025", name: "Prof. Jyoti Kaushik", dept: "Chemistry", subject: "Analytical Chemistry", students: 48, email: "jyoti.kaushik@inst.edu" },
+                { empId: "EMP026", name: "Prof. Saurabh Jain", dept: "Mechanical", subject: "Production Engineering", students: 25, email: "saurabh.jain@inst.edu" },
+                { empId: "EMP027", name: "Dr. Lata Menon", dept: "Mathematics", subject: "Numerical Methods", students: 33, email: "lata.menon@inst.edu" },
+                { empId: "EMP028", name: "Prof. Sameer Dubey", dept: "Management", subject: "Supply Chain", students: 47, email: "sameer.dubey@inst.edu" },
+                { empId: "EMP029", name: "Dr. Ashok Pillai", dept: "Computer Science", subject: "Computer Networks", students: 51, email: "ashok.pillai@inst.edu" },
+                { empId: "EMP030", name: "Prof. Snehal Salvi", dept: "Electronics", subject: "VLSI", students: 31, email: "snehal.salvi@inst.edu" },
+                { empId: "EMP031", name: "Prof. Radha Prasad", dept: "Chemistry", subject: "Analytical Chemistry", students: 27, email: "radha.prasad@inst.edu" },
+                { empId: "EMP032", name: "Dr. Kiran Thakur", dept: "Mechanical", subject: "Robotics", students: 33, email: "kiran.thakur@inst.edu" },
+                { empId: "EMP033", name: "Prof. Neha Shah", dept: "Mathematics", subject: "Discrete Math", students: 19, email: "neha.shah@inst.edu" },
+                { empId: "EMP034", name: "Dr. Arvind Joshi", dept: "Physics", subject: "Statistical Physics", students: 22, email: "arvind.joshi@inst.edu" },
+                { empId: "EMP035", name: "Prof. Shweta Patil", dept: "Computer Science", subject: "Cloud Computing", students: 45, email: "shweta.patil@inst.edu" },
+                { empId: "EMP036", name: "Prof. Varun Batra", dept: "Management", subject: "Finance", students: 36, email: "varun.batra@inst.edu" },
+                { empId: "EMP037", name: "Dr. Megha Deshmukh", dept: "Mathematics", subject: "Topology", students: 21, email: "megha.deshmukh@inst.edu" },
+                { empId: "EMP038", name: "Prof. Zoya Mirza", dept: "Chemistry", subject: "Inorganic Chemistry", students: 27, email: "zoya.mirza@inst.edu" },
+                { empId: "EMP039", name: "Dr. Pankaj Tyagi", dept: "Electronics", subject: "Power Electronics", students: 28, email: "pankaj.tyagi@inst.edu" },
+                { empId: "EMP040", name: "Prof. Kirti Lal", dept: "Mechanical", subject: "Heat Transfer", students: 29, email: "kirti.lal@inst.edu" },
+                { empId: "EMP041", name: "Prof. Shubham Saxena", dept: "Chemistry", subject: "Environmental Chemistry", students: 27, email: "shubham.saxena@inst.edu" },
+                { empId: "EMP042", name: "Dr. Swati Verma", dept: "Computer Science", subject: "Artificial Intelligence", students: 36, email: "swati.verma@inst.edu" },
+                { empId: "EMP043", name: "Prof. Parth Shah", dept: "Electronics", subject: "Embedded Systems", students: 38, email: "parth.shah@inst.edu" },
+                { empId: "EMP044", name: "Dr. Ishan Khanna", dept: "Mathematics", subject: "Differential Equations", students: 41, email: "ishan.khanna@inst.edu" },
+                { empId: "EMP045", name: "Prof. Suman Pathak", dept: "Physics", subject: "Modern Physics", students: 24, email: "suman.pathak@inst.edu" },
+                { empId: "EMP046", name: "Prof. Preeti Yadav", dept: "Management", subject: "Organizational Behaviour", students: 39, email: "preeti.yadav@inst.edu" },
+                { empId: "EMP047", name: "Dr. Vikas Chandra", dept: "Mechanical", subject: "Control Systems", students: 35, email: "vikas.chandra@inst.edu" },
+                { empId: "EMP048", name: "Prof. Ishita Talwar", dept: "Chemistry", subject: "Chemistry Lab", students: 26, email: "ishita.talwar@inst.edu" },
+                { empId: "EMP049", name: "Prof. Anil Singh", dept: "Computer Science", subject: "Programming in Python", students: 29, email: "anil.singh@inst.edu" },
+                { empId: "EMP050", name: "Dr. Ritu Kapoor", dept: "Mathematics", subject: "Mathematical Statistics", students: 34, email: "ritu.kapoor@inst.edu" },
+                { empId: "EMP051", name: "Prof. Sakshi Sharma", dept: "Mechanical", subject: "Material Science", students: 22, email: "sakshi.sharma@inst.edu" },
+                { empId: "EMP052", name: "Dr. Rahul Suri", dept: "Physics", subject: "Optics", students: 24, email: "rahul.suri@inst.edu" },
+                { empId: "EMP053", name: "Prof. Tanya Mittal", dept: "Electronics", subject: "Signal Processing", students: 38, email: "tanya.mittal@inst.edu" },
+                { empId: "EMP054", name: "Prof. Meena Abraham", dept: "Chemistry", subject: "Physical Chemistry", students: 29, email: "meena.abraham@inst.edu" },
+                { empId: "EMP055", name: "Dr. Yashwant Kaur", dept: "Computer Science", subject: "Cyber Security", students: 25, email: "yashwant.kaur@inst.edu" },
+                { empId: "EMP056", name: "Prof. Maninder Singh", dept: "Management", subject: "Project Management", students: 37, email: "maninder.singh@inst.edu" },
+                { empId: "EMP057", name: "Dr. Rekha Ghosh", dept: "Physics", subject: "Nuclear Physics", students: 21, email: "rekha.ghosh@inst.edu" },
+                { empId: "EMP058", name: "Prof. Ravindra Chavan", dept: "Mechanical", subject: "Industrial Engineering", students: 40, email: "ravindra.chavan@inst.edu" },
+                { empId: "EMP059", name: "Prof. Twinkle Shah", dept: "Mathematics", subject: "Set Theory", students: 34, email: "twinkle.shah@inst.edu" },
+                { empId: "EMP060", name: "Dr. Deepak Goel", dept: "Electronics", subject: "Analog Circuits", students: 30, email: "deepak.goel@inst.edu" },
+                { empId: "EMP061", name: "Prof. Raghav Batra", dept: "Chemistry", subject: "Physical Chemistry", students: 19, email: "raghav.batra@inst.edu" },
+                { empId: "EMP062", name: "Dr. Monika Tiwari", dept: "Computer Science", subject: "Mobile App Dev", students: 32, email: "monika.tiwari@inst.edu" },
+                { empId: "EMP063", name: "Prof. Nidhi Vyas", dept: "Management", subject: "Entrepreneurship", students: 44, email: "nidhi.vyas@inst.edu" },
+                { empId: "EMP064", name: "Prof. Gyanendra Singh", dept: "Mechanical", subject: "CAD/CAM", students: 39, email: "gyanendra.singh@inst.edu" },
+                { empId: "EMP065", name: "Dr. Prachi Kataria", dept: "Electronics", subject: "Microcontrollers", students: 21, email: "prachi.kataria@inst.edu" },
+                { empId: "EMP066", name: "Prof. Shruti Menon", dept: "Chemistry", subject: "Analytical Chemistry", students: 26, email: "shruti.menon@inst.edu" },
+                { empId: "EMP067", name: "Dr. Arjun Chatterjee", dept: "Physics", subject: "Astrophysics", students: 23, email: "arjun.chatterjee@inst.edu" },
+                { empId: "EMP068", name: "Prof. Neeraj Pandey", dept: "Mechanical", subject: "Mechatronics", students: 33, email: "neeraj.pandey@inst.edu" },
+                { empId: "EMP069", name: "Dr. Sangeeta Singh", dept: "Mathematics", subject: "Math Logic", students: 20, email: "sangeeta.singh@inst.edu" },
+                { empId: "EMP070", name: "Prof. Kunal Kapoor", dept: "Management", subject: "Research Methods", students: 29, email: "kunal.kapoor@inst.edu" },
+                { empId: "EMP071", name: "Prof. Tanvi Mishra", dept: "Chemistry", subject: "Organic Chemistry", students: 18, email: "tanvi.mishra@inst.edu" },
+                { empId: "EMP072", name: "Dr. Vivek Bhalla", dept: "Electronics", subject: "Digital Signal Proc.", students: 21, email: "vivek.bhalla@inst.edu" },
+                { empId: "EMP073", name: "Prof. Farhan Khan", dept: "Mechanical", subject: "Fluid Mechanics", students: 33, email: "farhan.khan@inst.edu" },
+                { empId: "EMP074", name: "Prof. Sunil Nair", dept: "Physics", subject: "Modern Physics", students: 26, email: "sunil.nair@inst.edu" },
+                { empId: "EMP075", name: "Dr. Samir Jain", dept: "Mathematics", subject: "Complex Variables", students: 17, email: "samir.jain@inst.edu" },
+                { empId: "EMP076", name: "Prof. Kavya Rao", dept: "Computer Science", subject: "C++ Programming", students: 41, email: "kavya.rao@inst.edu" },
+                { empId: "EMP077", name: "Dr. Ananya Patel", dept: "Chemistry", subject: "Inorganic Chemistry", students: 16, email: "ananya.patel@inst.edu" },
+                { empId: "EMP078", name: "Prof. Harsh Vardhan", dept: "Management", subject: "Business Communication", students: 33, email: "harsh.vardhan@inst.edu" },
+                { empId: "EMP079", name: "Prof. Sandeep Roy", dept: "Mechanical", subject: "Product Design", students: 28, email: "sandeep.roy@inst.edu" },
+                { empId: "EMP080", name: "Dr. Jatin Shukla", dept: "Mathematics", subject: "Differential Geometry", students: 12, email: "jatin.shukla@inst.edu" },
+                { empId: "EMP081", name: "Prof. Akash Dey", dept: "Computer Science", subject: "PHP Development", students: 22, email: "akash.dey@inst.edu" },
+                { empId: "EMP082", name: "Prof. Seema Jadhav", dept: "Physics", subject: "Statistical Physics", students: 35, email: "seema.jadhav@inst.edu" },
+                { empId: "EMP083", name: "Dr. Binod Kumar", dept: "Chemistry", subject: "Industrial Chemistry", students: 29, email: "binod.kumar@inst.edu" },
+                { empId: "EMP084", name: "Prof. Sarika Mathur", dept: "Management", subject: "Leadership", students: 22, email: "sarika.mathur@inst.edu" },
+                { empId: "EMP085", name: "Dr. Vasudha Nair", dept: "Mechanical", subject: "Engineering Graphics", students: 44, email: "vasudha.nair@inst.edu" },
+                { empId: "EMP086", name: "Prof. Suresh Chandra", dept: "Electronics", subject: "Electronic Devices", students: 23, email: "suresh.chandra@inst.edu" },
+                { empId: "EMP087", name: "Dr. Nilima Upadhyay", dept: "Mathematics", subject: "Statistics", students: 18, email: "nilima.upadhyay@inst.edu" }
+            ];
+        }
+        function getTeacherData() {
+            const str = localStorage.getItem('teacherData');
+            if (str) return JSON.parse(str);
+            const data = getPreExistingTeachers();
+            localStorage.setItem('teacherData', JSON.stringify(data));
+            return data;
+        }
+        function setTeacherData(data) {
+            localStorage.setItem('teacherData', JSON.stringify(data));
+        }
+        let teacherData = [];
+        let currentDept = "All";
+        let teacherSearchTerm = "";
+
+        function updateDeptDropdown() {
+            const dropdown = document.getElementById("deptDropdown");
+            const val = dropdown.value;
+            while(dropdown.options.length > 1) dropdown.remove(1);
+            [...new Set(teacherData.map(t => t.dept))].sort().forEach(dept => {
+                let opt = document.createElement("option");
+                opt.value = dept;
+                opt.text = dept;
+                dropdown.appendChild(opt);
+            });
+            dropdown.value = val;
+        }
+
+        function matchesTeacherSearch(teacher) {
+            if (!teacherSearchTerm) return true;
+            const lower = teacherSearchTerm.trim().toLowerCase();
+            return teacher.name.toLowerCase().includes(lower) || teacher.empId.toLowerCase().includes(lower);
+        }
+
+        function populateTable() {
+            updateDeptDropdown();
+            const tbody = document.getElementById('teacherTableBody');
+            let filtered = teacherData;
+            if (currentDept !== "All") {
+                filtered = filtered.filter(t => t.dept === currentDept);
+            }
+            filtered = filtered.filter(matchesTeacherSearch);
+            let html = '';
+            if (filtered.length === 0) {
+                html = `<tr><td colspan="6" style="text-align:center;">No teachers found${teacherSearchTerm ? " for search '"+teacherSearchTerm+"'" : ""}${currentDept !== "All" ? " in "+currentDept+" department.":""}</td></tr>`;
+            } else {
+                filtered.forEach(teacher => {
+                    html += `
+                        <tr>
+                            <td>${teacher.empId}</td>
+                            <td class="student-name-col">${teacher.name}</td>
+                            <td>${teacher.dept}</td>
+                            <td>${teacher.subject}</td>
+                            <td class="students-count">${teacher.students}</td>
+                            <td class="action-btns">
+                                <button class="btn-view" data-bs-toggle="modal" data-bs-target="#teacherDetailsModal" onclick="viewTeacherDetails('${teacher.empId}')"><i class="bi bi-eye"></i></button>
+                                <button class="btn-delete" data-id="${teacher.empId}"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            tbody.innerHTML = html;
+        }
+        function viewTeacherDetails(empId) {
+            const teacher = teacherData.find(t => t.empId === empId);
+            if (teacher) {
+                const mockSubjectsTaught = Math.ceil(Math.random() * 5);
+                const mockProjectsSupervised = Math.ceil(Math.random() * 20);
+                document.getElementById('modalTeacherName').innerText = teacher.name;
+                document.getElementById('modalTeacherEmail').innerText = teacher.email;
+                document.getElementById('modalEmpId').innerText = teacher.empId;
+                document.getElementById('modalDepartment').innerText = teacher.dept;
+                document.getElementById('modalSubject').innerText = teacher.subject;
+                document.getElementById('modalStudents').innerText = teacher.students;
+                document.getElementById('modalSubjectsTaught').innerText = mockSubjectsTaught;
+                document.getElementById('modalProjectsSupervised').innerText = mockProjectsSupervised;
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            teacherData = getTeacherData();
+            document.getElementById('deptDropdown').addEventListener('change', function() {
+                currentDept = this.value;
+                populateTable();
+            });
+            document.getElementById('teacherSearch').addEventListener('input', function() {
+                teacherSearchTerm = this.value;
+                populateTable();
+            });
+            document.getElementById('saveTeacherBtn').addEventListener('click', function() {
+                const form = document.getElementById('addTeacherForm');
+                if (!form.reportValidity()) return;
+                const name = form.teacherName.value.trim();
+                const email = form.teacherEmail.value.trim();
+                const empId = form.empId.value.trim();
+                const dept = form.department.value.trim();
+                const subject = form.subject.value.trim();
+                const students = parseInt(form.students.value, 10) || 0;
+                teacherData.push({ empId, name, dept, subject, students, email });
+                setTeacherData(teacherData);
+                form.reset();
+                bootstrap.Modal.getInstance(document.getElementById('addTeacherModal')).hide();
+                populateTable();
+            });
+            document.getElementById('teacherTableBody').addEventListener('click', function(e){
+                const btn = e.target.closest('button.btn-delete');
+                if (btn) {
+                    const empId = btn.getAttribute('data-id');
+                    teacherData = teacherData.filter(t => t.empId !== empId);
+                    setTeacherData(teacherData);
+                    populateTable();
+                }
+            });
+            populateTable();
+        });
+        window.viewTeacherDetails = viewTeacherDetails;
+    </script>
+</body>
+</html>

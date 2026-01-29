@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Leaderboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --student-dark-bg: #121217;
+      --student-card-bg: #1c1c24;
+      --student-header-bg: #1c1c24;
+      --student-primary: #38e4a9;
+      --student-secondary: #8c52ff;
+      --student-info: #35b3ee;
+      --student-text: #e0e0e0;
+      --student-subtext: #a0a0a0;
+      --student-border: rgba(255,255,255,0.08);
+      --student-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      --student-badge-icon: #f5c71a;
+      --rank-1-bg: rgba(56, 228, 169, 0.15);
+      --rank-2-bg: rgba(140, 82, 255, 0.15);
+      --rank-3-bg: rgba(53, 179, 238, 0.15);
+      --rank-other-bg: var(--student-card-bg);
+      --rank-text: var(--student-text);
+      --profile-highlight: #2fb885;
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--student-dark-bg); color: var(--student-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--student-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--student-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--student-text);}
+    .portal-header .portal-subtext { color: var(--student-subtext); font-size: 0.8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--student-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--student-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--student-primary);}
+    .secondary-nav { background-color: var(--student-card-bg); padding: 0 40px; border-bottom: 1px solid var(--student-border);}
+    .nav-item-link { color: var(--student-subtext); font-weight: 500; padding: 15px 20px; transition: color 0.2s, background-color 0.2s; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link:hover { color: var(--student-text);}
+    .nav-item-link.active-tab { color: var(--student-primary); border-bottom: 3px solid var(--student-primary); background-color: var(--student-dark-bg);}
+    .notice-board-header { padding: 30px 0 20px; margin-bottom: 20px;}
+    .notice-board-header h1 { font-size: 1.8rem; font-weight: 600; color: var(--student-text);}
+    .notice-board-header p { color: var(--student-subtext); font-size: 1rem;}
+    .leaderboard-container { background-color: var(--student-card-bg); border: 1px solid var(--student-border); border-radius: 8px; padding: 30px; margin-bottom: 40px;}
+    .leaderboard-title { font-size: 1.5rem; font-weight: 600; color: var(--student-primary); margin-bottom: 20px;}
+    .leaderboard-title i { margin-right: 10px;}
+    .leaderboard-table { width: 100%; border-collapse: separate; border-spacing: 0 5px;}
+    .leaderboard-table th { color: var(--student-subtext); font-weight: 500; font-size: 0.9rem; padding: 10px 15px; border-bottom: 1px solid var(--student-border); text-align: left;}
+    .leaderboard-table td { padding: 12px 15px; font-size: 0.95rem; color: var(--rank-text); font-weight: 500; vertical-align: middle;}
+    .leaderboard-table tr { background-color: var(--rank-other-bg); transition: background-color 0.2s;}
+    .leaderboard-table tr:hover { background-color: rgba(255,255,255,0.04);}
+    .rank-row { border-radius: 6px;}
+    .rank-1-row { background-color: var(--rank-1-bg); font-weight: 600;}
+    .rank-2-row { background-color: var(--rank-2-bg); font-weight: 600;}
+    .rank-3-row { background-color: var(--rank-3-bg); font-weight: 600;}
+    .rank-number { font-weight: 700;}
+    .rank-1-row .rank-number { color: var(--student-primary);}
+    .rank-2-row .rank-number { color: var(--student-secondary);}
+    .rank-3-row .rank-number { color: var(--student-info);}
+    .points-col { font-weight: 700; color: var(--student-primary);}
+    .achievement-badge { font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; display: inline-flex; align-items: center;}
+    .achievement-badge i { margin-right: 5px;}
+    .badge-champion { background-color: var(--student-primary); color: var(--student-dark-bg);}
+    .badge-runnerup { background-color: var(--student-secondary); color: white;}
+    .badge-thirdplace { background-color: var(--student-info); color: white;}
+    .fixed-profile-card {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 30px;
+      z-index: 99;
+      min-width: 320px;
+      width: fit-content;
+      max-width: 98vw;
+      background: var(--student-dark-bg);
+      color: var(--student-text);
+      border: 2.3px solid var(--student-primary);
+      border-radius: 21px;
+      box-shadow: 0 6px 36px 0 rgba(56,228,169,0.10);
+      padding: 25px 27px 15px 30px;
+      font-size: 1.13rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+    }
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .fixed-profile-card .profile-name {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--student-primary);
+      margin-bottom: 10px;
+      letter-spacing: .03em;
+    }
+    .fixed-profile-card .profile-ranks, .fixed-profile-card .profile-row {
+      display: flex;
+      align-items: baseline;
+      gap: 17px;
+      flex-wrap: wrap;
+      font-size: 1.07rem;
+    }
+    .fixed-profile-card .profile-rank-lbl { color: var(--student-text); font-weight:600;}
+    .fixed-profile-card .profile-rank-val { color: var(--student-secondary); font-weight:600;}
+    .fixed-profile-card .profile-point-lbl { color: var(--student-text); font-weight:600;}
+    .fixed-profile-card .profile-point-val { color: var(--student-primary); font-weight:700;}
+    .fixed-profile-card .profile-stat b { color: #fff; font-weight:800; }
+    .fixed-profile-card .profile-stat { color:var(--student-text);}
+    @media (max-width: 600px) {
+      .fixed-profile-card { padding: 10px 3vw 9px 3vw; min-width: unset; font-size:.97rem;}
+      .fixed-profile-card .profile-ranks {gap:10px;}
+    }
+    @media (max-width: 800px){
+      .leaderboard-table {display:block; overflow-x:auto; width:100%;}
+      .leaderboard-table thead,.leaderboard-table tbody {white-space:nowrap;}
+    }
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-a-circle-fill logo-icon me-2"></i>
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Student Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Parth Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/student.html" class="nav-item-link">Notices</a>
+      <a href="/attendence_stud.html" class="nav-item-link" id="attendenceTab">Attendence</a>
+      <a href="/certi.html" class="nav-item-link">Certifications</a>
+      <a href="/projects_stud.html" class="nav-item-link">Project</a>
+      <a href="/internships.html" class="nav-item-link">Internship</a>
+      <a href="/quiz.html" class="nav-item-link">Quiz</a>
+      <a href="/placement_stud.html" class="nav-item-link">Placements</a>
+      <a href="#" class="nav-item-link active-tab">Leaderboard</a>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row notice-board-header">
+      <div class="col-12">
+        <h1>Leaderboard</h1>
+        <p>See the top ranks and your progress compared to others</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <div class="leaderboard-container">
+          <div class="leaderboard-title">
+            <i class="bi bi-trophy-fill"></i> Leaderboard
+          </div>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th style="width: 8%;">Rank</th>
+                <th style="width: 24%;">Student Name</th>
+                <th style="width: 11%;">Certifications</th>
+                <th style="width: 11%;">Quizzes</th>
+                <th style="width: 11%;">Projects</th>
+                <th style="width: 15%;">Total Points</th>
+                <th style="width: 11%;">Achievement</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Fixed Profile Card -->
+  <div class="fixed-profile-card" id="profileCard" style="display:none;">
+    <div class="profile-col">
+      <div class="profile-name"></div>
+      <div class="profile-ranks">
+        <span class="profile-rank-lbl">Rank:</span>
+        <span class="profile-rank-val"></span>
+        <span class="profile-point-lbl">Points:</span>
+        <span class="profile-point-val"></span>
+        <span class="profile-stat"><b>Certs:</b> <span class="profile-certs"></span></span>
+        <span class="profile-stat"><b>Quizzes:</b> <span class="profile-quiz"></span></span>
+        <span class="profile-stat"><b>Projects:</b> <span class="profile-proj"></span></span>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = "persistent_leaderboard_students_v2";
+    const BASE_STUDENTS = [
+      { name: "Priya Sharma", certs: 4, quizzes: 7, projects: 4 },
+      { name: "Rahul Verma", certs: 4, quizzes: 6, projects: 4 },
+      { name: "Ananya Patel", certs: 3, quizzes: 6, projects: 3 },
+      { name: "Parth Sharma", certs: 3, quizzes: 5, projects: 3 },
+      { name: "Sneha Reddy", certs: 3, quizzes: 4, projects: 2 },
+      { name: "Vikram Kumar", certs: 2, quizzes: 3, projects: 2 },
+      { name: "Kavya Nair", certs: 2, quizzes: 3, projects: 1 },
+      { name: "Aditya Gupta", certs: 2, quizzes: 2, projects: 1 }
+    ];
+    const firstNames = ["Arjun","Meera","Ajay","Riya","Ravi","Harsh","Arya","Priya","Yash","Kabir","Simran","Isha","Rohit","Sahil","Aman","Neha","Deepak","Diya","Raj","Ayesha","Chirag","Naina","Jay","Avantika"];
+    const lastNames = ["Patel","Mehra","Singh","Sharma","Kumar","Reddy","Gupta","Nair","Das","Kaur","Verma","Shukla","Pandey","Ghosh","Jain","Rana","Joshi","Tiwari"];
+    function seedAndGetStudents() {
+      let students = [];
+      try { students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch {}
+      if (!Array.isArray(students) || students.length === 0) {
+        students = BASE_STUDENTS.map(s => {
+          return Object.assign({}, s, {
+            points: s.certs*60 + s.quizzes*15 + s.projects*15 + Math.floor(Math.random()*20)
+          });
+        });
+        while(students.length < 104) {
+          let fname = firstNames[Math.floor(Math.random()*firstNames.length)];
+          let lname = lastNames[Math.floor(Math.random()*lastNames.length)];
+          if(fname==="Parth" && lname==="Sharma") continue;
+          let certs = Math.floor(Math.random()*5)+1;
+          let quiz = Math.floor(Math.random()*7)+1;
+          let proj = Math.floor(Math.random()*5)+1;
+          let points = certs*60 + quiz*15 + proj*15 + Math.floor(Math.random()*20);
+          students.push({ name: `${fname} ${lname}`, certs, quizzes: quiz, projects: proj, points });
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      }
+      return students;
+    }
+    function renderLeaderboard() {
+      let students = seedAndGetStudents();
+      // never recalculate points: use exactly what's in localStorage!
+      students.sort((a,b)=>b.points-a.points);
+      const tbody = document.getElementById("leaderboardBody");
+      tbody.innerHTML = "";
+      students.forEach((student, idx) => {
+        let tr = document.createElement('tr');
+        if(idx==0) tr.className="rank-1-row";
+        else if(idx==1) tr.className="rank-2-row";
+        else if(idx==2) tr.className="rank-3-row";
+        else tr.className="rank-row";
+        let ach = "";
+        if(idx==0) ach = '<span class="achievement-badge badge-champion"><i class="bi bi-star-fill"></i>Champion</span>';
+        else if(idx==1) ach = '<span class="achievement-badge badge-runnerup"><i class="bi bi-award-fill"></i>Runner Up</span>';
+        else if(idx==2) ach = '<span class="achievement-badge badge-thirdplace"><i class="bi bi-patch-check-fill"></i>Third Place</span>';
+        tr.innerHTML =
+          `<td class="rank-number">#${idx+1}</td>
+          <td>${student.name}</td>
+          <td>${student.certs}</td>
+          <td>${student.quizzes}</td>
+          <td>${student.projects}</td>
+          <td class="points-col">${student.points} pts</td>
+          <td>${ach}</td>`;
+        tbody.appendChild(tr);
+      });
+      // Profile card logic (persistent)
+      let myIdx = students.findIndex(s => s.name === "Parth Sharma");
+      const profileCard = document.getElementById('profileCard');
+      if(myIdx !== -1) {
+        profileCard.style.display = '';
+        profileCard.querySelector('.profile-name').textContent = students[myIdx].name;
+        profileCard.querySelector('.profile-rank-val').textContent = "#" + (myIdx+1);
+        profileCard.querySelector('.profile-point-val').textContent = students[myIdx].points;
+        profileCard.querySelector('.profile-certs').textContent = students[myIdx].certs;
+        profileCard.querySelector('.profile-quiz').textContent = students[myIdx].quizzes;
+        profileCard.querySelector('.profile-proj').textContent = students[myIdx].projects;
+      } else {
+        profileCard.style.display = 'none';
+      }
+    }
+    window.addEventListener('DOMContentLoaded', renderLeaderboard);
+  </script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Manage Students</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --admin-dark-bg: #121217;
+            --admin-card-bg: #1c1c24;
+            --admin-primary: #38e4a9;
+            --admin-secondary: #8c52ff;
+            --admin-danger: #ff5757;
+            --admin-info: #35b3ee;
+            --admin-text: #e0e0e0;
+            --admin-subtext: #a0a0a0;
+            --admin-border: rgba(255, 255, 255, 0.08);
+            --rank-color: #f5c71a;
+        }
+        html, body {
+            background-color: var(--admin-dark-bg);
+            color: var(--admin-text);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .container-fluid { padding: 30px 40px; }
+        .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border);}
+        .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--admin-text);}
+        .portal-subtext { color: var(--admin-subtext); font-size: 0.8rem; margin-left: 10px;}
+        .user-profile { font-weight: 600; color: var(--admin-text);}
+        .user-avatar { width: 35px; height: 35px; background-color: var(--admin-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--admin-primary);}
+        .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 30px; }
+        .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+        .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg);}
+        .page-header-action { display: flex; align-items: center; flex-wrap:wrap; margin-bottom: 30px;}
+        .page-header-action h1 { font-size: 1.8rem; font-weight: 600; margin-right: 300px; }
+        .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+        .search-bar {
+            min-width: 260px;
+            max-width: 340px;
+            background: var(--admin-dark-bg);
+            border: 2px solid var(--admin-primary);
+            border-radius: 7px;
+            color: var(--admin-text);
+            font-size: 1.07rem;
+            padding: 8px 15px 8px 35px;
+            font-weight: 500;
+            outline: none;
+            transition: border .14s;
+            margin-right: 16px;
+            margin-left: 18px;
+            background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/search.svg");
+            background-repeat: no-repeat;
+            background-position: 9px 9px;
+            background-size: 18px 18px;
+        }
+        .search-bar:focus {
+            border-color: var(--admin-secondary);
+        }
+        .btn-add-student {
+            background-color: var(--admin-primary); color: var(--admin-dark-bg); font-weight: 600; border: none; padding: 10px 20px; border-radius: 6px;
+        }
+        .stream-dropdown {
+            margin-right: 16px;
+            border-radius: 7px;
+            border: 2px solid var(--admin-primary);
+            font-size: 1.07rem;
+            color: var(--admin-text);
+            background: var(--admin-dark-bg);
+            padding: 7px 18px 7px 14px;
+            font-weight: 600;
+            transition: border .14s, color .13s;
+        }
+        .stream-dropdown:focus {
+            outline: none;
+            border-color: var(--admin-secondary);
+        }
+        .student-table-container {
+            background-color: var(--admin-card-bg);
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .student-table {
+            min-width: 900px;
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            color: var(--admin-text);
+        }
+        .student-table th { color: var(--admin-subtext); font-weight: 500; font-size: 0.9rem; padding: 15px 20px; border-bottom: 1px solid var(--admin-border); text-align: left; background: var(--admin-card-bg);}
+        .student-table td { padding: 12px 20px; font-size: 0.95rem; border-bottom: 1px solid var(--admin-border); vertical-align: middle; background: var(--admin-card-bg);}
+        .student-table tbody tr:last-child td { border-bottom: none; }
+        .points-badge { background-color: rgba(245, 199, 26, 0.1); color: var(--rank-color); font-weight: 600; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; white-space: nowrap; }
+        .student-name-col { font-weight: 600; }
+        .action-btns button { background: none; border: none; color: var(--admin-subtext); font-size: 1.1rem; margin-left: 10px; padding: 0; }
+        .action-btns .btn-view:hover { color: var(--admin-primary); }
+        .action-btns .btn-delete:hover { color: var(--admin-danger); }
+        .modal-content { background-color: var(--admin-card-bg); color: var(--admin-text); border: 1px solid var(--admin-border); border-radius: 8px; }
+        .form-control, .form-select { background-color: var(--admin-dark-bg); border: 1px solid var(--admin-border); color: var(--admin-text); padding: 10px 15px; border-radius: 6px; }
+        .form-control:focus { border-color: var(--admin-primary); box-shadow: 0 0 0 0.25rem rgba(56, 228, 169, 0.25); }
+        .btn-modal-cancel { background-color: var(--admin-dark-bg); color: var(--admin-subtext); border: 1px solid var(--admin-subtext); }
+        .btn-modal-primary { background-color: var(--admin-primary); color: var(--admin-dark-bg); font-weight: 600; }
+        .details-label { color: var(--admin-subtext); font-size: 0.9rem; margin-bottom: 5px; }
+        .details-value { font-weight: 500; font-size: 1rem; margin-bottom: 15px; }
+        .stats-summary { display: flex; justify-content: space-around; padding: 15px 0; margin-top: 20px; border-top: 1px solid var(--admin-border); }
+        .stat-number { font-size: 1.5rem; font-weight: 700; line-height: 1.2;}
+        .stat-label-sm { font-size: 0.8rem; color: var(--admin-subtext);}
+        .stat-points { color: var(--admin-primary);}
+        .stat-certs { color: var(--admin-secondary);}
+        .stat-projects { color: var(--admin-info);}
+        @media (max-width: 900px) {.container-fluid{padding:15px 2vw;}}
+        @media (max-width: 600px) {
+            .page-header-action {flex-direction:column;align-items:flex-start;}
+            .search-bar {margin-left:0;margin-bottom:12px;}
+            .stream-dropdown {margin-bottom:12px;}
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="portal-name">Institute Nexus</span>
+            <span class="portal-subtext">Admin Portal</span>
+        </div>
+        <div class="user-profile d-flex align-items-center">
+            <span class="me-3">Admin User</span>
+            <div class="user-avatar"></div>
+            <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+    <div class="secondary-nav">
+        <div class="d-flex">
+            <a href="/admin.html" class="nav-item-link">Analytics</a>
+            <a href="/admin_stud.html" class="nav-item-link active-tab">Students</a>
+            <a href="/admin_teach.html" class="nav-item-link">Teachers</a>
+            <a href="/admin_att.html" class="nav-item-link">Attendance</a>
+            <a href="/admin_cert.html" class="nav-item-link">Certificates</a>
+            <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+            <a href="/admin_proj.html" class="nav-item-link">Projects</a>
+            <a href="/admin_intern.html" class="nav-item-link">Internships</a>
+            <a href="/admin_place.html" class="nav-item-link">Placements</a>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="page-header-action">
+            <h1>Manage Students</h1>
+            <input type="text" id="studentSearch" class="search-bar" placeholder="Search by name or Roll No">
+            <select id="streamDropdown" class="stream-dropdown">
+                <option value="All">All Streams</option>
+            </select>
+            <button class="btn-add-student ms-auto" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                <i class="bi bi-plus-circle-fill"></i> Add Student
+            </button>
+        </div>
+        <div class="student-table-container mb-5">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Roll No</th>
+                        <th style="width: 25%;">Name</th>
+                        <th style="width: 20%;">Department</th>
+                        <th style="width: 5%;">Year</th>
+                        <th style="width: 10%;">Points</th>
+                        <th style="width: 5%;">Certs</th>
+                        <th style="width: 5%;">Projects</th>
+                        <th style="width: 15%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addStudentModalLabel">Add New Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addStudentForm">
+                        <div class="mb-3">
+                            <label for="studentName" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="studentName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="studentEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="studentEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="rollNumber" class="form-label">Roll Number</label>
+                            <input type="text" class="form-control" id="rollNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="department" class="form-label">Department</label>
+                            <input type="text" class="form-control" id="department" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="year" class="form-label">Year</label>
+                            <input type="number" class="form-control" id="year" min="1" max="5" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="points" class="form-label">Points</label>
+                            <input type="number" class="form-control" id="points" min="0" max="2000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="certs" class="form-label">Certs</label>
+                            <input type="number" class="form-control" id="certs" min="0" max="20" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="projects" class="form-label">Projects</label>
+                            <input type="number" class="form-control" id="projects" min="0" max="15" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-modal-primary" id="saveStudentBtn">Add Student</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="studentDetailsModal" tabindex="-1" aria-labelledby="studentDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="studentDetailsModalLabel">Student Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="details-section-info">
+                        <div class="details-label">Name</div>
+                        <div class="details-value" id="modalName"></div>
+                        <div class="details-label">Email</div>
+                        <div class="details-value" id="modalEmail"></div>
+                        <div class="details-label">Roll Number</div>
+                        <div class="details-value" id="modalRollNo"></div>
+                        <div class="details-label">Department</div>
+                        <div class="details-value" id="modalDepartment"></div>
+                        <div class="details-label">Year</div>
+                        <div class="details-value" id="modalYear"></div>
+                    </div>
+                    <div class="stats-summary">
+                        <div class="stat-item">
+                            <div class="stat-number stat-points" id="modalPoints"></div>
+                            <div class="stat-label-sm">Total Points</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number stat-certs" id="modalCerts"></div>
+                            <div class="stat-label-sm">Certificates</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number stat-projects" id="modalProjects"></div>
+                            <div class="stat-label-sm">Projects</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Use localStorage for persistence
+        let studentData = [];
+        const NAMES = [/* same as before */"Priya Sharma", "Rahul Verma", "Ananya Patel", "Vikram Singh", "Kavya Reddy","Arjun Kumar", "Sneha Gupta", "Rohan Malhotra", "Ishita Joshi", "Aditya Mehta","Diya Kapoor", "Karthik Nair", "Pooja Desai", "Siddharth Rao", "Neha Iyer", "Mehul Patel","Jatin Shukla", "Anusha Singh", "Rajat Goyal", "Sarika Mathur", "Samir Jain", "Renu Chopra", "Shivam Saini", "Anisha Mukherjee", "Vivek Bhalla", "Maya Kaul","Rishi Tyagi", "Amrita Kaur", "Jaya Prasad", "Tarun Agarwal", "Nisha Dixit","Tanvi Mishra", "Harsh Vardhan", "Lata Roy", "Rakesh Joshi", "Farhan Khan","Imran Shaikh", "Deepa Bansal", "Vasudha Nair", "Pranav Kulkarni", "Nitesh Dev","Shruti Menon", "Manish Rathore", "Amit Chauhan", "Binod Kumar", "Akash Dey","Seema Jadhav", "Nilima Upadhyay", "Aruj Rawal", "Gaurav Kaushik", "Tanuja Shetty","Sourabh Agarwal", "Snehal Awasthi", "Chaitanya Batra", "Sumit Jha", "Zoya Mirza","Shilpa Kadam", "Bhavesh Dave", "Rahul Deshmukh", "Vandana Yadav", "Ruchi Meena","Kabir Suri", "Swapnil Rane", "Lokesh Dubey", "Simran Saluja", "Pankaj Joshi","Raksha Tiwari", "Siddhi Shah", "Anirudh Rastogi", "Meera Abraham", "Pravin Pawar","Roshni Sawant", "Jeet Bhandari", "Shravya Reddy", "Kiran Desai", "Utkarsh Pal","Rashmi Baghel", "Sunil Nair", "Kirti Thakur", "Mohit Gupta", "Deepak Goel","Naman Tiwari", "Twinkle Shah", "Ravindra Chavan", "Prachi Kataria", "Gyanendra Singh","Nidhi Vyas", "Rekha Ghosh", "Devansh Jain", "Riya Choudhary", "Yash Chauhan","Swati Mittal", "Jasdeep Kaur", "Paras Malhotra", "Yamini Rawal", "Manoj Pillai","Shweta Verma", "Raghav Batra", "Maninder Singh", "Monika Tiwari", "Pooja Talwar"];
+        const DEPTS = ["Computer Science", "Electronics", "Mechanical"];
+        function initialData() {
+            const arr = [];
+            for (let i=0;i<100;i++) {
+                const dept = DEPTS[i % DEPTS.length];
+                const name = NAMES[i % NAMES.length];
+                const year = Math.floor(Math.random()*4)+1;
+                const points = Math.floor(Math.random()*1000)+250;
+                const certs = Math.floor(Math.random()*7)+1;
+                const projects = Math.floor(Math.random()*6)+1;
+                const rollPrefix = dept==="Computer Science"?"CS":(dept==="Electronics"?"EC":"ME");
+                const rollNo = `${rollPrefix}${2021000+i}`;
+                const email = `${name.toLowerCase().replace(/ /g,".")}@inst.edu`;
+                arr.push({rollNo,name,dept,year,points,certs,projects,email});
+            }
+            return arr;
+        }
+        function getStudentData() {
+            const str = localStorage.getItem('studentData');
+            if (str) return JSON.parse(str);
+            const data = initialData();
+            localStorage.setItem('studentData', JSON.stringify(data));
+            return data;
+        }
+        function setStudentData(data) {
+            localStorage.setItem('studentData', JSON.stringify(data));
+        }
+        let currentStream = "All";
+        let searchTerm = "";
+        function updateDropdown() {
+            const dropdown = document.getElementById("streamDropdown");
+            const val = dropdown.value;
+            while(dropdown.options.length > 1) dropdown.remove(1);
+            [...new Set(studentData.map(s => s.dept))].sort().forEach(dept => {
+                let opt = document.createElement("option");
+                opt.value = dept;
+                opt.text = dept;
+                dropdown.appendChild(opt);
+            });
+            dropdown.value = val;
+        }
+        function matchesSearch(student) {
+            if (!searchTerm) return true;
+            const lower = searchTerm.trim().toLowerCase();
+            return student.name.toLowerCase().includes(lower) || student.rollNo.toLowerCase().includes(lower);
+        }
+        function populateTable() {
+            updateDropdown();
+            const tbody = document.getElementById('studentTableBody');
+            let filtered = studentData;
+            if (currentStream !== "All") {
+                filtered = filtered.filter(s => s.dept === currentStream);
+            }
+            // Apply search
+            filtered = filtered.filter(matchesSearch);
+            let html = '';
+            if (filtered.length === 0) {
+                html = `<tr><td colspan="8" style="text-align:center;">No students found${searchTerm ? " for search '"+searchTerm+"'" : ""}${currentStream !== "All" ? " in "+currentStream+" stream.":""}</td></tr>`;
+            } else {
+                filtered.forEach((student, idx) => {
+                    html += `
+                        <tr>
+                            <td>${student.rollNo}</td>
+                            <td class="student-name-col">${student.name}</td>
+                            <td>${student.dept}</td>
+                            <td>${student.year}</td>
+                            <td><span class="points-badge">${student.points} pts</span></td>
+                            <td>${student.certs}</td>
+                            <td>${student.projects}</td>
+                            <td class="action-btns">
+                                <button class="btn-view" data-bs-toggle="modal" data-bs-target="#studentDetailsModal" onclick="viewStudentDetails('${student.rollNo}')"><i class="bi bi-eye"></i></button>
+                                <button class="btn-delete" data-id="${student.rollNo}"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            tbody.innerHTML = html;
+        }
+        function viewStudentDetails(rollNo) {
+            const student = studentData.find(s => s.rollNo === rollNo);
+            if (student) {
+                document.getElementById('modalName').innerText = student.name;
+                document.getElementById('modalEmail').innerText = student.email;
+                document.getElementById('modalRollNo').innerText = student.rollNo;
+                document.getElementById('modalDepartment').innerText = student.dept;
+                document.getElementById('modalYear').innerText = `Year ${student.year}`;
+                document.getElementById('modalPoints').innerText = student.points;
+                document.getElementById('modalCerts').innerText = student.certs;
+                document.getElementById('modalProjects').innerText = student.projects;
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            studentData = getStudentData();
+            document.getElementById('streamDropdown').addEventListener('change', function() {
+                currentStream = this.value;
+                populateTable();
+            });
+            document.getElementById('studentSearch').addEventListener('input', function() {
+                searchTerm = this.value;
+                populateTable();
+            });
+            document.getElementById('saveStudentBtn').addEventListener('click', function() {
+                const form = document.getElementById('addStudentForm');
+                if (!form.reportValidity()) return;
+                const name = form.studentName.value.trim();
+                const email = form.studentEmail.value.trim();
+                const rollNo = form.rollNumber.value.trim();
+                const dept = form.department.value.trim();
+                const year = parseInt(form.year.value, 10) || 1;
+                const points = parseInt(form.points.value, 10) || 0;
+                const certs = parseInt(form.certs.value, 10) || 0;
+                const projects = parseInt(form.projects.value, 10) || 0;
+                studentData.push({ rollNo, name, dept, year, points, certs, projects, email });
+                setStudentData(studentData);
+                form.reset();
+                bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
+                populateTable();
+            });
+            document.getElementById('studentTableBody').addEventListener('click', function(e){
+                const btn = e.target.closest('button.btn-delete');
+                if (btn) {
+                    const rollNo = btn.getAttribute('data-id');
+                    studentData = studentData.filter(s => s.rollNo !== rollNo);
+                    setStudentData(studentData);
+                    populateTable();
+                }
+            });
+            populateTable();
+        });
+        window.viewStudentDetails = viewStudentDetails;
+    </script>
+</body>
+</html>

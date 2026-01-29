@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Notices</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --student-dark-bg: #121217;
+      --student-card-bg: #1c1c24;
+      --student-header-bg: #1c1c24;
+      --student-primary: #38e4a9;
+      --student-secondary: #8c52ff;
+      --student-danger: #ff5757;
+      --student-info: #35b3ee;
+      --student-text: #e0e0e0;
+      --student-subtext: #a0a0a0;
+      --student-border: rgba(255,255,255,0.08);
+      --student-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--student-dark-bg);
+      color: var(--student-text);
+    }
+    .container-fluid {
+      padding: 30px 40px;
+    }
+    .portal-header {
+      background-color: var(--student-dark-bg);
+      padding: 15px 40px;
+      border-bottom: 1px solid var(--student-border);
+    }
+    .portal-header .logo-icon {
+      font-size: 1.5rem;
+      color: var(--student-primary);
+    }
+    .portal-header .portal-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--student-text);
+    }
+    .portal-header .portal-subtext {
+      color: var(--student-subtext);
+      font-size: 0.8rem;
+      margin-left: 10px;
+    }
+    .user-profile {
+      font-weight: 600;
+      color: var(--student-text);
+    }
+    .user-avatar { width: 35px; height: 35px; background-color: var(--student-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--student-primary);}
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .secondary-nav {
+      background-color: var(--student-card-bg);
+      padding: 0 40px;
+      border-bottom: 1px solid var(--student-border);
+    }
+    .nav-item-link {
+      color: var(--student-subtext);
+      font-weight: 500;
+      padding: 15px 20px;
+      transition: color 0.2s, background-color 0.2s;
+      border-bottom: 3px solid transparent;
+      text-decoration: none;
+      margin-right: 15px;
+      display:inline-block;
+    }
+    .nav-item-link:hover {
+      color: var(--student-text);
+    }
+    .nav-item-link.active-tab {
+      color: var(--student-primary);
+      border-bottom: 3px solid var(--student-primary);
+      background-color: var(--student-dark-bg);
+    }
+    .notice-board-header {
+      padding: 30px 0 20px;
+      margin-bottom: 20px;
+    }
+    .notice-board-header h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--student-text);
+    }
+    .notice-board-header p {
+      color: var(--student-subtext);
+      font-size: 1rem;
+    }
+    .notice-card {
+      background-color: var(--student-card-bg);
+      border: 1px solid var(--student-border);
+      border-radius: 8px;
+      padding: 25px;
+      height: 100%;
+      cursor: pointer;
+      box-shadow: var(--student-shadow);
+      transition: transform 0.1s, box-shadow 0.15s;
+      margin-bottom: 20px;
+    }
+    .notice-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 24px rgba(56,228,169,0.12);
+    }
+    .notice-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+    .tag-academic { background-color: var(--student-primary); color: var(--student-dark-bg);}
+    .tag-urgent { background-color: var(--student-danger); color: white;}
+    .tag-scholarship { background-color: var(--student-secondary); color: white;}
+    .tag-placement { background-color: var(--student-info); color: white;}
+    .notice-date {
+      color: var(--student-subtext);
+      font-size: 0.8rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .notice-title {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--student-text);
+      margin-bottom: 10px;
+    }
+    .notice-body {
+      color: var(--student-subtext);
+      font-size: 0.99rem;
+    }
+
+    /* Modal Styles */
+    .custom-modal .modal-dialog {
+      max-width: 92vw !important;
+      width:92vw;
+      margin:auto;
+    }
+    .custom-modal .modal-content {
+      background: var(--student-card-bg);
+      color: var(--student-text);
+      border-radius: 22px;
+      box-shadow: 0 12px 52px rgba(50,255,200,0.22);
+      border: none;
+      display: flex;
+      flex-direction: row;
+      min-height: 85vh;
+      max-height: 92vh;
+      width:100%;
+      overflow: hidden;
+    }
+    .modal-left {
+      width: 54%;
+      padding: 38px 34px 32px 36px;
+      border-right: 1px solid var(--student-border);
+      display: flex;
+      flex-direction: column;
+      background: var(--student-card-bg);
+      overflow-y: auto;
+      max-height: 91vh;
+    }
+    .modal-right {
+      width: 46%;
+      background: linear-gradient(140deg, var(--student-dark-bg) 60%, rgba(56,228,169,0.1) 100%);
+      display: flex;
+      flex-direction: column;
+      min-height:380px;
+      max-height:91vh;
+      height:100%;
+      padding: 0;
+    }
+    .chatbot-header-bar {
+      background: linear-gradient(90deg, var(--student-secondary) 10%, var(--student-primary) 70%);
+      padding: 20px 30px 16px 30px;
+      color: var(--student-dark-bg);
+      font-weight:700;
+      font-size:1.16rem;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      border-bottom: 1px solid var(--student-border);
+      position:relative;
+      letter-spacing: 0.5px;
+      box-shadow:0 4px 12px -4px rgba(56,228,169,0.11);
+    }
+    .chatbot-header-bar .avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--student-dark-bg);
+      color: var(--student-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      border:2px solid var(--student-primary);
+      margin-right:7px;
+      box-shadow: 0 2px 8px rgba(56,228,169,0.14);
+    }
+    .modal-right-inner {
+      flex: 1 1 0%;
+      display: flex;
+      flex-direction: column;
+      min-height: 450px;
+      height: 100%;
+    }
+    .chatbot-messages {
+      flex: 1 1 0%;
+      min-height: 0px;
+      padding: 28px 22px 8px 22px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      font-size: 1.01rem;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .bubble-user, .bubble-bot {
+      max-width: 83%;
+      font-weight:500;
+      padding: 11px 21px;
+      border-radius: 16px 18px 16px 10px;
+      box-shadow: 0 3px 10px rgba(56,228,169,0.11), 0 2px 11px rgba(140,82,255,0.08);
+      display: flex;
+      align-items: center;
+      gap:6px;
+      margin-bottom:2px;
+      word-break: break-word;
+    }
+    .bubble-user {
+      align-self: flex-end;
+      background: rgba(53,179,238,0.82);
+      color: #fff;
+      border-radius:18px 18px 8px 18px;
+      box-shadow:0 3px 16px 0 rgba(53,179,238,0.28);
+    }
+    .bubble-bot {
+      align-self: flex-start;
+      background: rgba(140,82,255,0.93);
+      color: #fff;
+      border-radius:18px 18px 24px 7px;
+      box-shadow:0 2px 14px 0 rgba(140,82,255,0.13);
+    }
+    .msg-avatar {
+      width: 21px;
+      height: 21px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius: 50%;
+      margin-right:7px;
+      font-size: 1.05rem;
+      background: #fff;
+      color: var(--student-secondary);
+      box-shadow:0 0 0 2px var(--student-border);
+    }
+    .bubble-user .msg-avatar {
+      background: var(--student-dark-bg);
+      color: var(--student-info);
+    }
+    .bubble-bot .msg-avatar {
+      background: var(--student-dark-bg);
+      color: var(--student-secondary);
+    }
+    .chatbot-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 21px 30px 18px 30px;
+      background:linear-gradient(89deg,rgba(56,228,169,0.08) 0%,rgba(53,179,238,0.05) 100%);
+      border-top: 1px solid var(--student-border);
+      box-shadow:0 -2px 11px -7px var(--student-info);
+      width:100%;
+      margin: 0;
+      min-height: 0;
+    }
+    .chatbot-input-bar input {
+      flex: 1;
+      background: var(--student-card-bg);
+      border: 1.9px solid var(--student-primary);
+      color: var(--student-text);
+      border-radius: 9px;
+      padding: 12px 18px;
+      outline: none;
+      font-size: 1.09rem;
+      box-shadow: 0 2px 12px rgba(56,228,169,0.09);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .chatbot-input-bar input:focus {
+      border-color: var(--student-secondary);
+      box-shadow:0 2px 16px rgba(140,82,255,0.11);
+    }
+    .chatbot-input-bar button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(90deg, var(--student-primary), var(--student-info) 90%);
+      color: var(--student-dark-bg);
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      padding: 11px 26px;
+      font-size:1.09rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.18s;
+      box-shadow:0 4px 18px rgba(56,228,169,0.18),0 2px 8px var(--student-border);
+      position:relative;
+      overflow:hidden;
+      font-family: inherit;
+    }
+    .chatbot-input-bar button:hover {
+      background: linear-gradient(90deg, var(--student-secondary) 30%, var(--student-info) 99%);
+      color: #fff;
+      transform: scale(1.07) rotate(-5deg);
+      box-shadow:0 5px 22px 0 rgba(140,82,255,0.15);
+    }
+    .chatbot-input-bar button .bi-send {
+      margin-left: 5px;
+      font-size: 1.16rem;
+      transition:transform 0.2s;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      color: var(--student-danger);
+      font-size: 2.1rem;
+      cursor: pointer;
+      z-index: 9;
+      transition: color 0.24s, text-shadow 0.21s;
+      filter:drop-shadow(0 1px 12px var(--student-danger));
+    }
+    .modal-close:hover {
+      color: #fff;
+      text-shadow:0 0 6px var(--student-danger);
+    }
+    @media(max-width: 1100px) {
+      .custom-modal .modal-dialog { max-width: 99vw !important; }
+      .custom-modal .modal-content { min-height:65vh;}
+      .modal-left,.modal-right {padding: 16px 5px;}
+    }
+    @media(max-width: 715px) {
+      .custom-modal .modal-content {
+        flex-direction: column;
+        min-height:0;
+        max-height:99vh;
+        width:100vw;
+      }
+      .modal-left, .modal-right {
+        width: 100%;
+        border-right:none;
+        border-bottom:1px solid var(--student-border);
+        min-height:0;
+        padding:12px 8px;
+        max-height:44vh;
+      }
+      .modal-right {border-bottom:none;}
+      .modal-right-inner {flex:1;}
+      .chatbot-header-bar, .chatbot-input-bar {padding:11px 5px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-a-circle-fill logo-icon me-2"></i>
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Student Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Parth Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex flex-wrap">
+      <a href="#" class="nav-item-link active-tab" id="noticesTab">Notices</a>
+      <a href="/attendence_stud.html" class="nav-item-link" id="attendenceTab">Attendence</a>
+      <a href="/certi.html" class="nav-item-link" id="certiTab">Certifications</a>
+      <a href="/projects_stud.html" class="nav-item-link" id="projectTab">Project</a>
+      <a href="/internships.html" class="nav-item-link" id="internTab">Internship</a>
+      <a href="/quiz.html" class="nav-item-link" id="quizTab">Quiz</a>
+      <a href="/placement_stud.html" class="nav-item-link" id="placementTab">Placements</a>
+      <a href="/leaderboard_stud.html" class="nav-item-link">Leaderboard</a>
+    </div>
+  </div>
+  <div class="container-fluid" id="tabContent">
+    <div class="row notice-board-header">
+      <div class="col-12">
+        <h1>Digital Notice Board</h1>
+        <p>Stay updated with latest announcements</p>
+      </div>
+    </div>
+    <div class="row g-4" id="noticesContent">
+      <div class="col-lg-4 col-md-6">
+        <div class="notice-card" data-title="Hackathon" data-tag="ACADEMIC" data-date="October 3rd, 2025" data-body="Join the SCE Tech Hackathon 2025 for a full 3-day innovation sprint!
+Date: October 15–17, 2025
+Venue: Main Auditorium and campus labs
+Eligibility: UG students (all branches), solo or teams (max 4)
+Prizes: ₹50,000 cash, internship offers, certificates
+How to Register: Fill the form on portal before Oct 10
+Agenda:
+- 6+ problem statements (AI, Campus Life, FinTech, Sustainability, Health Tech)
+- Mentoring sessions by SCE faculty & Google experts (daily 2 hrs)
+- Day-1: Opening keynote, team formation & code sprint
+- Day-2: Mid-point checks with mentors, networking lunch
+- Day-3: Final demos, judging, awards ceremony, sponsor booths
+Extras:
+- Free t-shirt & kit for all
+- On-spot industry internship referrals
+- Individual feedback from jury after demo
+For queries contact: [hack@sce.edu](mailto:hack@sce.edu) or see event page for coordinator WhatsApp links.">
+          <span class="notice-tag tag-academic">ACADEMIC</span>
+          <span class="notice-date">October 3rd, 2025</span>
+          <h3 class="notice-title notice-hackathon mb-2">Hackathon</h3>
+          <ul class="mb-2" style="padding-left:20px;font-size:0.99rem;color:var(--student-subtext);">
+            <li>3-day coding event, Oct 15–17</li>
+            <li>Win ₹50k cash + internships</li>
+            <li>Open to all UG students (solo or team)</li>
+            <li>Mentoring with Google experts</li>
+            <li>Register by Oct 10 on portal</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="notice-card" data-title="SIH" data-tag="URGENT" data-date="October 2nd, 2025" data-body="Smart India Hackathon (SIH) 2025 campus selection!
+Date: October 7, 2025
+Abstract Submission: Strict deadline Oct 5, 4pm
+Eligibility: All branches, team size 2-4
+Benefits:
+- Selected teams compete at nationals
+- Prize pool & internships at top firms
+- Govt mentor guidance throughout
+Steps:
+1. Form your team & pick a SIH problem statement
+2. Prepare and upload abstract via portal by deadline
+3. Attend campus round in SCE labs on Oct 7
+4. Winners announced same day; prepping for regionals
+- Contact: [sih@sce.edu](mailto:sih@sce.edu) or see SIH page for WhatsApp
+Notes:
+- Late abstracts not accepted
+- Best designs showcased at SCE Tech Fest">
+          <span class="notice-tag tag-urgent">URGENT</span>
+          <span class="notice-date">October 2nd, 2025</span>
+          <h3 class="notice-title mb-2">SIH</h3>
+          <ul class="mb-2" style="padding-left:20px;font-size:0.99rem;color:var(--student-subtext);">
+            <li>SIH campus round: Oct 7</li>
+            <li>Abstracts due: Oct 5, 4pm sharp</li>
+            <li>Team size: 2-4 students</li>
+            <li>Chance to compete nationally</li>
+            <li>Govt mentor & internship offers</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="notice-card" data-title="Merit Scholarship Applications" data-tag="SCHOLARSHIP" data-date="October 2nd, 2025" data-body="2025 Merit Scholarship Applications Now Open!
+Eligibility: UG/PG students, min 8.5 CGPA, zero backlogs
+Awards: Up to ₹30,000 + distinction certificates
+Apply by: October 31, 2025 (no late entries)
+Documents:
+- Last 2 sem mark sheets
+- Income certificate (if applicable)
+- Faculty recommendation letter
+How to Apply:
+- Log in to portal > Scholarship section
+- Upload scans of required docs
+- Get faculty confirmation (automated via portal)
+Extras:
+- Early applicants may get priority interview slots
+- Awardees featured in annual magazine
+Support: [scholarship@sce.edu](mailto:scholarship@sce.edu) or helpdesk WhatsApp">
+          <span class="notice-tag tag-scholarship">SCHOLARSHIP</span>
+          <span class="notice-date">October 2nd, 2025</span>
+          <h3 class="notice-title mb-2">Merit Scholarship Applications</h3>
+          <ul class="mb-2" style="padding-left:20px;font-size:0.99rem;color:var(--student-subtext);">
+            <li>UG/PG students with ≥8.5 CGPA eligible</li>
+            <li>Up to ₹30k stipend + certificate</li>
+            <li>Apply online by Oct 31</li>
+            <li>Upload transcripts & faculty letter</li>
+            <li>Priority for early applicants</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="notice-card" data-title="Campus Placement Drive - Tech Giants" data-tag="PLACEMENT" data-date="October 2nd, 2025" data-body="Campus Placement Drive: Apply Now!
+Companies: Google, Microsoft, Amazon, Infosys, TCS, Wipro, Capgemini
+Eligibility: Final year students, min. required CGPA (see portal)
+What to do:
+- Update your student profile to 100%
+- Upload latest resume and certificates
+- Select companies to apply by Oct 18, 2025
+Selection Process:
+- Pre-placement talks
+- Written tests and group discussions
+- On-campus and remote interviews
+Training:
+- Free prep sessions available – check portal events!
+Important Dates:
+- Registration deadline: Oct 18, 2025
+- Interview week: Nov 2–9, 2025
+Placement Support: [placement@sce.edu](mailto:placement@sce.edu) or contact TPO on WhatsApp">
+          <span class="notice-tag tag-placement">PLACEMENT</span>
+          <span class="notice-date">October 2nd, 2025</span>
+          <h3 class="notice-title notice-placement-title mb-2">Campus Placement Drive - Tech Giants</h3>
+          <ul class="mb-2" style="padding-left:20px;font-size:0.99rem;color:var(--student-subtext);">
+            <li>Apply for Google, Microsoft, Amazon & more</li>
+            <li>Final year students only</li>
+            <li>Update portal profile, resume & docs</li>
+            <li>Register by Oct 18 deadline</li>
+            <li>Free interview prep sessions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade custom-modal" id="noticeModal" tabindex="-1" aria-labelledby="noticeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content position-relative">
+        <span class="modal-close" id="closeModalBtn"><i class="bi bi-x-lg"></i></span>
+        <div class="modal-left" id="modalLeftSlide">
+          <span id="modalTag" class="notice-tag mb-2"></span>
+          <span id="modalDate" class="notice-date mb-2"></span>
+          <h3 id="modalTitle" class="notice-title mb-3"></h3>
+          <pre id="modalBody" class="notice-body" style="white-space:pre-wrap; background:none; border:none; font-family:inherit; font-size:1rem;"></pre>
+        </div>
+        <div class="modal-right">
+          <div class="chatbot-header-bar">
+            <span class="avatar"><i class="bi bi-robot"></i></span>
+            Notice Chatbot
+          </div>
+          <div class="modal-right-inner">
+            <div class="chatbot-messages" id="chatMessages">
+              <div class="bubble-bot"><span class="msg-avatar"><i class="bi bi-robot"></i></span>Hi! Ask me anything about this notice.</div>
+            </div>
+          </div>
+          <form class="chatbot-input-bar" id="chatForm" autocomplete="off">
+            <input type="text" id="chatInput" placeholder="Type your question..." required>
+            <button type="submit"><span>Send</span><i class="bi bi-send"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // --- GEMINI API CONFIGURATION ---
+    // Ensure you replace YOUR_GEMINI_API_KEY with your actual key
+    const API_KEY = "AIzaSyBrRkIDKkyegsNrp8FlEhbfv2m1jYRQe8w"; // Replace with your actual API key 
+    const API_URL = `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+
+    document.getElementById('noticesTab').classList.add('active-tab');
+
+    async function getGeminiReply(userMsg, notice) {
+      const prompt = {
+        contents: [{
+          parts: [{
+            text: `System: You are a student portal AI. Use the following notice to answer the student.
+            Notice: ${notice.title} (${notice.date})
+            Content: ${notice.body}
+            
+            Student Question: ${userMsg}`
+          }]
+        }]
+      };
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(prompt)
+        });
+
+        if (!response.ok) {
+           const errData = await response.json();
+           console.error("API Error Response:", errData);
+           throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // Correct path to extract text from Gemini response
+        if (data.candidates && data.candidates[0].content && data.candidates[0].content.parts) {
+          return data.candidates[0].content.parts[0].text;
+        } else {
+          throw new Error("Invalid Response structure");
+        }
+      } catch (error) {
+        console.error("Gemini Technical Error:", error);
+        return "I am currently unable to process your request. Please refer to the notice text on the left or contact the department email.";
+      }
+    }
+
+    // Modal Interaction
+    document.body.addEventListener('click', function(event) {
+      const card = event.target.closest('.notice-card');
+      if (card) {
+        const tag = card.dataset.tag;
+        let tagClass = '';
+        if(tag === 'ACADEMIC') tagClass = 'tag-academic';
+        else if(tag === 'URGENT') tagClass = 'tag-urgent';
+        else if(tag === 'SCHOLARSHIP') tagClass = 'tag-scholarship';
+        else if(tag === 'PLACEMENT') tagClass = 'tag-placement';
+        
+        document.getElementById('modalTag').textContent = tag;
+        document.getElementById('modalTag').className = `notice-tag ${tagClass} mb-2`;
+        document.getElementById('modalDate').textContent = card.dataset.date;
+        document.getElementById('modalTitle').textContent = card.dataset.title;
+        document.getElementById('modalBody').textContent = card.dataset.body;
+        
+        document.getElementById('chatMessages').innerHTML =
+          `<div class="bubble-bot">
+            <span class="msg-avatar"><i class="bi bi-robot"></i></span>
+            I've read the "${card.dataset.title}" notice. How can I assist you?
+          </div>`;
+          
+        const noticeModal = new bootstrap.Modal(document.getElementById('noticeModal'), {});
+        noticeModal.show();
+      }
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', function() {
+      const noticeModalEl = document.getElementById('noticeModal');
+      const modalInstance = bootstrap.Modal.getInstance(noticeModalEl);
+      if(modalInstance) modalInstance.hide();
+    });
+
+    // Form Handling
+    document.getElementById('chatForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const inputField = document.getElementById('chatInput');
+      const userInput = inputField.value.trim();
+      if(!userInput) return;
+
+      const chatMessages = document.getElementById('chatMessages');
+      const notice = {
+        title: document.getElementById('modalTitle').textContent,
+        date: document.getElementById('modalDate').textContent,
+        body: document.getElementById('modalBody').textContent
+      };
+
+      // Add user bubble
+      chatMessages.innerHTML +=
+        `<div class="bubble-user">
+          <span class="msg-avatar"><i class="bi bi-person-circle"></i></span>${userInput}
+        </div>`;
+      
+      inputField.value = '';
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      // Add thinking bubble
+      const loadingId = "loading-" + Date.now();
+      chatMessages.innerHTML +=
+        `<div class="bubble-bot" id="${loadingId}">
+          <span class="msg-avatar"><i class="bi bi-robot"></i></span><i>Thinking...</i>
+        </div>`;
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      const response = await getGeminiReply(userInput, notice);
+
+      // Replace thinking with answer
+      const loadingBubble = document.getElementById(loadingId);
+      if(loadingBubble) loadingBubble.remove();
+      
+      chatMessages.innerHTML +=
+        `<div class="bubble-bot">
+          <span class="msg-avatar"><i class="bi bi-robot"></i></span>${response}
+        </div>`;
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Manage Projects</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --admin-dark-bg: #121217;
+            --admin-card-bg: #1c1c24;
+            --admin-primary: #38e4a9;
+            --admin-secondary: #8c52ff;
+            --admin-danger: #ff5757;
+            --admin-info: #35b3ee;
+            --admin-text: #e0e0e0;
+            --admin-subtext: #a0a0a0;
+            --admin-border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--admin-dark-bg);
+            color: var(--admin-text);
+        }
+        .container-fluid { padding: 30px 40px; }
+        .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border);}
+        .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 30px; }
+        .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px; }
+        .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg);}
+        .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+        .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+        .project-card { background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 25px; height: 100%; position: relative; display: flex; flex-direction: column; }
+        .project-status-tag { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; position: absolute; top: 20px; left: 20px;}
+        .tag-ongoing { background-color: var(--admin-secondary); color: white; }
+        .tag-completed { background-color: var(--admin-primary); color: var(--admin-dark-bg); }
+        .project-title { font-weight: 700; font-size: 1.25rem; line-height: 1.3; margin-top: 40px; margin-bottom: 10px;}
+        .project-description { color: var(--admin-subtext); font-size: 0.97rem; margin-bottom: 15px;}
+        .project-tech-tag { font-size: 0.83rem; font-weight: 500; padding: 4px 8px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.11); color: var(--admin-text); margin-right: 7px; display: inline-block;}
+        .project-footer { margin-top: 13px; padding-top: 14px; border-top: 1px solid var(--admin-border); font-size: 0.93rem; color: var(--admin-text);}
+        .project-footer span { color: var(--admin-subtext);}
+        .btn-view-details { background: none; border: 1.7px solid var(--admin-info); color: var(--admin-info); font-weight: 600; border-radius: 5px; font-size: 1.02rem; padding: 6px 17px; margin-top: 13px; font-family: inherit;}
+        .btn-view-details:hover, .btn-view-details:focus {background: var(--admin-info); color: var(--admin-dark-bg);}
+        .modal-content { background-color: var(--admin-card-bg); color: var(--admin-text); border: 1px solid var(--admin-border); border-radius: 8px; }
+        .modal-detail-item strong { color: var(--admin-subtext); min-width: 100px; display:inline-block;}
+        a.project-link { word-break: break-all; color: var(--admin-primary);}
+        .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    </style>
+</head>
+<body>
+<div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <span class="portal-name">Institute Nexus</span>
+        <span class="portal-subtext">Admin Portal</span>
+        
+    </div>
+    <div class="user-profile d-flex align-items-center">
+        <span class="me-3">Admin User</span>
+        <div class="user-avatar" style="background-color: var(--admin-secondary);"></div>
+        <a href="index.html" class="btn-logout">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+</div>
+<div class="secondary-nav">
+    <div class="d-flex">
+        <a href="/admin.html" class="nav-item-link">Analytics</a>
+        <a href="/admin_stud.html" class="nav-item-link">Students</a>
+        <a href="/admin_teach.html" class="nav-item-link">Teachers</a>
+        <a href="/admin_att.html" class="nav-item-link">Attendance</a>
+        <a href="/admin_cert.html" class="nav-item-link">Certificates</a>
+        <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+        <a href="/admin_proj.html" class="nav-item-link active-tab">Projects</a>
+        <a href="/admin_intern.html" class="nav-item-link">Internships</a>
+        <a href="/admin_place.html" class="nav-item-link">Placements</a>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="page-header-action">
+        <h1>Manage Projects</h1>
+    </div>
+    <div class="row g-4" id="projectList"></div>
+</div>
+<div class="modal fade" id="projectDetailsModal" tabindex="-1" aria-labelledby="projectDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="projectDetailsModalLabel">Project Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="projectDetailsBody">
+            <!-- Project details go here -->
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const projects = [
+{title:"E-Commerce Platform Development", status:"Ongoing", team:"4", supervisor:"Prof. Sneha Reddy", deadline:"2025-11-15", link:"https://github.com/sample/ecommerce",stack:["React","Node.js","MongoDB","Stripe"],desc:"Full-stack e-commerce app with payment, user authentication, admin dashboard. Built with MERN, secure payments, detailed analytics."},
+{title:"AI-Powered Chatbot", status:"Completed", team:"3", supervisor:"Dr. Kavita Joshi", deadline:"2025-10-10", link:"https://github.com/sample/aichatbot",stack:["Python","TensorFlow","NLP"],desc:"Natural language chatbot for automated customer support using machine learning and deep learning."},
+{title:"Online Exam Proctoring", status:"Completed", team:"5", supervisor:"Prof. Rajeev Suri", deadline:"2025-07-20", link:"https://github.com/sample/examproctor",stack:["Vue.js","Firebase","WebRTC"],desc:"Browser-based proctoring, monitoring exams with AI face & sound detection."},
+{title:"Campus Navigation App", status:"Ongoing", team:"4", supervisor:"Dr. Amit Kumar", deadline:"2025-12-01", link:"https://github.com/sample/campusnav",stack:["Flutter","Google Maps API"],desc:"Mobile app for indoor/outdoor campus navigation and event schedule integration."},
+{title:"Digital Attendance System", status:"Completed", team:"2", supervisor:"Prof. Anil Mehra", deadline:"2025-09-22", link:"https://github.com/sample/attendance",stack:["React","Firebase"],desc:"QR-based digital attendance system with real-time analytics for teachers."},
+{title:"Alumni Tracking Network", status:"Ongoing", team:"3", supervisor:"Prof. Suman Ghosh", deadline:"2026-01-20", link:"https://github.com/sample/alumni",stack:["Angular","Node.js","MongoDB"],desc:"Maintains alumni records, achievements, allows networking and event invites."},
+{title:"IoT Smart Farming Solution", status:"Ongoing", team:"5", supervisor:"Dr. Roshni Sawant", deadline:"2025-12-15", link:"https://github.com/sample/smartfarm",stack:["Arduino","Raspberry Pi","Node-RED"],desc:"IoT sensors monitor soil, automate irrigation, and send reports to mobile dashboard."},
+{title:"E-Library Portal", status:"Completed", team:"4", supervisor:"Prof. Sneha Reddy", deadline:"2025-08-05", link:"https://github.com/sample/elibrary",stack:["PHP","MySQL","Bootstrap"],desc:"24x7 portal for digital content search, reservations, digital card-based lending."},
+{title:"Weather Prediction Using ML", status:"Completed", team:"3", supervisor:"Dr. Arjun Singh", deadline:"2025-10-02", link:"https://github.com/sample/weatherai",stack:["Python","scikit-learn"],desc:"Predicts regional weather patterns using ML on historical local climate data."},
+{title:"Smart Energy Meter", status:"Ongoing", team:"4", supervisor:"Prof. Kavita Desai", deadline:"2025-11-28", link:"https://github.com/sample/energymeter",stack:["IoT","Python","ESP32"],desc:"Remote energy monitoring & theft detection with IoT-enabled meters."},
+{title:"Event Ticketing Application", status:"Completed", team:"2", supervisor:"Prof. Ananya Patel", deadline:"2025-09-18", link:"https://github.com/sample/ticketapp",stack:["React","Redux","MongoDB"],desc:"Scan QR tickets, track sales, manage event entry and reporting."},
+{title:"Student Placement Portal", status:"Ongoing", team:"5", supervisor:"Dr. Vikram Singh", deadline:"2025-12-10", link:"https://github.com/sample/placementportal",stack:["Django","PostgreSQL"],desc:"Portal for student resumes, job postings, interview scheduling and result tracking."},
+{title:"Fitness Tracker", status:"Completed", team:"3", supervisor:"Prof. Preeti Yadav", deadline:"2025-09-30", link:"https://github.com/sample/fittrack",stack:["Android","SQLite"],desc:"Mobile app tracking steps, calories, workouts; with leaderboard and badges."},
+{title:"Automated Timetable Generator", status:"Ongoing", team:"4", supervisor:"Dr. Lata Menon", deadline:"2025-12-19", link:"https://github.com/sample/timetablegen",stack:["C#",".NET","SQL Server"],desc:"Auto-generates clash-free timetables respecting faculty & batch constraints."},
+{title:"E-Voting Platform", status:"Completed", team:"6", supervisor:"Dr. Rajesh Sharma", deadline:"2025-09-09", link:"https://github.com/sample/evoting",stack:["Java","Spring Boot","MySQL"],desc:"Blockchain-based secure e-voting solution for student elections and feedback."},
+{title:"Online Course Recommendation", status:"Ongoing", team:"2", supervisor:"Prof. Harshita Rao", deadline:"2025-11-30", link:"https://github.com/sample/courserec",stack:["Python","Flask","ML"],desc:"Recommends relevant courses based on interests, skills, and academic history."},
+{title:"Lab Inventory Manager", status:"Ongoing", team:"3", supervisor:"Prof. Sunil Nair", deadline:"2025-11-21", link:"https://github.com/sample/labinventory",stack:["Angular","Express","MongoDB"],desc:"Real-time inventory, auto restock alert, usage reports for physics and chem labs."},
+{title:"Crowdsourced QnA Forum", status:"Completed", team:"5", supervisor:"Dr. Monica Tiwari", deadline:"2025-08-25", link:"https://github.com/sample/qnaforum",stack:["Ruby","Rails","PostgreSQL"],desc:"StackOverflow-like Q&A with voting, badge system, and expert verification."},
+{title:"Library Noise Monitor", status:"Ongoing", team:"2", supervisor:"Dr. Ishan Khanna", deadline:"2025-12-05", link:"https://github.com/sample/noisemon",stack:["ESP8266","Node.js"],desc:"Monitors noise levels and displays alerts on library screens."},
+{title:"Virtual Chemistry Lab", status:"Ongoing", team:"6", supervisor:"Prof. Mohit Gupta", deadline:"2025-12-15", link:"https://github.com/sample/vchemlab",stack:["Unity","C#"],desc:"Simulates chemistry experiments in VR/AR for safe practice and demos."},
+{title:"Exam Analyzer Dashboard", status:"Completed", team:"3", supervisor:"Prof. Devansh Jain", deadline:"2025-10-07", link:"https://github.com/sample/examanalyzer",stack:["React","D3.js"],desc:"Visualizes test results, identifies weak topics and cohort-wide stats."},
+];
+
+function formatDate(d) {
+    if (!d) return "";
+    let dt = new Date(d);
+    if (isNaN(dt)) return d;
+    const opts = { month: 'long', day: 'numeric', year: 'numeric'};
+    return dt.toLocaleDateString('en-US', opts);
+}
+function renderProjects() {
+    const main = document.getElementById('projectList');
+    main.innerHTML = projects.map((p,idx)=>`
+    <div class="col-lg-6 col-xl-4 col-md-6">
+        <div class="project-card">
+            <span class="project-status-tag ${p.status === 'Ongoing' ? "tag-ongoing":"tag-completed"}">${p.status}</span>
+            <h3 class="project-title">${p.title}</h3>
+            <p class="project-description">${p.desc.substring(0,90)}${p.desc.length>90?"...":""}</p>
+            <div class="mb-2">
+                ${p.stack.map(t=>`<span class="project-tech-tag">${t}</span>`).join('')}
+            </div>
+            <div class="project-footer">
+                Team: ${p.team} | <span>${p.status === 'Completed' ? "Completed" : "Deadline"}: ${formatDate(p.deadline)}</span>
+            </div>
+            <button class="btn btn-view-details" onclick="viewProject(${idx})"><i class="bi bi-eye"></i> View Details</button>
+        </div>
+    </div>
+    `).join('');
+}
+function viewProject(idx) {
+    const p = projects[idx];
+    document.getElementById('projectDetailsModalLabel').textContent = "Project Details: " + p.title;
+    document.getElementById('projectDetailsBody').innerHTML = `
+        <div class="modal-detail-item"><strong>Title:</strong> ${p.title}</div>
+        <div class="modal-detail-item"><strong>Status:</strong> <span class="project-status-tag ${p.status === 'Ongoing' ? "tag-ongoing":"tag-completed"}" style="position:static">${p.status}</span></div>
+        <div class="modal-detail-item"><strong>Team:</strong> ${p.team} students</div>
+        <div class="modal-detail-item"><strong>Supervisor:</strong> ${p.supervisor}</div>
+        <div class="modal-detail-item"><strong>${p.status === 'Completed' ? "Completed" : "Deadline"}:</strong> ${formatDate(p.deadline)}</div>
+        <div class="modal-detail-item mt-3"><strong>Stack:</strong> ${p.stack.map(t=>`<span class="project-tech-tag" style="position:static">${t}</span>`).join('')}</div>
+        <div class="modal-detail-item mt-2"><strong>Project Link:</strong> <a href="${p.link}" class="project-link" target="_blank">${p.link}</a></div>
+        <h6 class="mt-4 mb-2" style="color: var(--admin-primary);">Full Description:</h6>
+        <p style="font-size: 0.97rem; color: var(--admin-subtext);">${p.desc}</p>
+    `;
+    new bootstrap.Modal(document.getElementById('projectDetailsModal')).show();
+}
+renderProjects();
+</script>
+</body>
+</html>

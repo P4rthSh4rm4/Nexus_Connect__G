@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Attendance Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            --admin-dark-bg: #121217;
+            --admin-card-bg: #1c1c24;
+            --admin-primary: #38e4a9;     /* Green (Active/Accent/Good Status) */
+            --admin-secondary: #8c52ff;   /* Purple (Top Students) */
+            --admin-info: #35b3ee;        /* Blue (Top Teachers) */
+            --admin-danger: #ff5757;      /* Red (Poor Status) */
+            --admin-text: #e0e0e0;
+            --admin-subtext: #a0a0a0;
+            --admin-border: rgba(255, 255, 255, 0.08);
+            --rank-1-color: #ffd700;      /* Gold for Rank 1 */
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--admin-dark-bg); color: var(--admin-text);}
+        .container-fluid { padding: 30px 40px; }
+        
+        /* --- 1. NAVIGATION & HEADER --- */
+        .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border);}
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+        .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 40px; }
+        .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+        .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg);}
+        
+        /* Logout Button Style */
+        .btn-logout {
+            background-color: var(--admin-danger);
+            color: var(--admin-text);
+            border: none;
+            padding: 5px 12px;
+            margin-left: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- 2. PAGE ACTIONS & TITLE --- */
+        .header-action-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header-action-row h1 { font-size: 1.8rem; font-weight: 600; }
+        .btn-add-record { background-color: var(--admin-primary); color: var(--admin-dark-bg); font-weight: 600; border: none; padding: 10px 15px; border-radius: 6px; }
+
+        /* --- 3. STATS CARDS (Vertical Spacing Fix) --- */
+        .stats-card {
+            background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px;
+            padding: 30px; /* Increased padding */
+            height: 100%;
+            display: flex; align-items: flex-start; justify-content: space-between;
+            margin-bottom: 25px;
+        }
+        .stats-label { color: var(--admin-subtext); font-weight: 500; font-size: 1rem;}
+        .stats-value { font-size: 2.5rem; font-weight: 700; line-height: 1.1; margin-top: 5px;}
+        .stats-icon-wrapper { font-size: 3rem; opacity: 0.8;}
+
+        /* --- 4. LEADERBOARDS (Vertical Spacing Fix) --- */
+        .leaderboard-card {
+            background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px;
+            padding: 30px; /* Consistent card padding */
+            height: 100%;
+            margin-bottom: 30px;
+        }
+        .leaderboard-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 25px; color: var(--admin-text);}
+        .rank-list { list-style: none; padding: 0;}
+        .rank-item { display: flex; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--admin-border);} /* Key spacing increase */
+        .rank-item:last-child { border-bottom: none;}
+        .rank-number-icon { font-size: 1.4rem; font-weight: 700; width: 35px; margin-right: 15px; text-align: center;}
+        .rank-details { flex-grow: 1; line-height: 1.3;}
+        .rank-name { font-weight: 600; font-size: 1.1rem;}
+        .rank-subtext { font-size: 0.85rem; color: var(--admin-subtext);}
+        .rank-percentage { font-size: 1.0rem; font-weight: 700; color: var(--admin-primary);}
+        .rank-1 .rank-number-icon { color: var(--rank-1-color);}
+        .rank-2 .rank-number-icon { color: var(--admin-subtext);}
+        .rank-3 .rank-number-icon { color: #cd7f32;}
+
+        /* --- 5. DETAILED ATTENDANCE TABLE (Key Spacing Fix) --- */
+        .attendance-panel-container { 
+            background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 10px; 
+            padding: 0; min-width: 900px; width: 100%; overflow-x: auto; 
+        }
+        .attendance-table { width: 100%; border-collapse: separate; border-spacing: 0;}
+        
+        .attendance-table th { padding: 18px 20px; font-size: 0.95rem; color: var(--admin-subtext);}
+        .attendance-table td { padding: 16px 20px; font-size: 1.0rem; font-weight: 500;} /* Key padding increase */
+        
+        .status-badge { font-weight: 600; padding: 5px 12px; border-radius: 4px; font-size: 0.85rem;}
+        .status-excellent { background-color: rgba(56,228,169,0.20); color: var(--admin-primary);}
+        .status-good { background-color: rgba(53,179,238,0.16); color: var(--admin-info);}
+        .status-average { background-color: rgba(255,215,0,0.11); color: #ffd700;}
+        .status-poor { background: rgba(255,87,87,0.13); color: var(--admin-danger);}
+
+        /* --- 6. MODAL STYLING --- */
+        .modal-content { background-color: var(--admin-card-bg); color: var(--admin-text); border: 1px solid var(--admin-border); border-radius: 8px; }
+        .form-control, .form-select { background-color: var(--admin-dark-bg); border: 1px solid var(--admin-border); color: var(--admin-text); padding: 10px 15px; border-radius: 6px; }
+        .btn-modal-primary { background-color: var(--admin-primary); color: var(--admin-dark-bg); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="portal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="portal-name">Institute Nexus</span>
+            <span class="portal-subtext">Admin Portal</span>
+        </div>
+        <div class="user-profile d-flex align-items-center">
+            <span class="me-3">Admin User</span>
+            <div class="user-avatar" style="background-color: var(--admin-secondary);"></div>
+            <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+    <div class="secondary-nav">
+        <div class="d-flex">
+            <a href="/admin.html" class="nav-item-link">Analytics</a>
+            <a href="/admin_stud.html" class="nav-item-link">Students</a>
+            <a href="/admin_teach.html" class="nav-item-link">Teachers</a>
+            <a href="/admin_att.html" class="nav-item-link active-tab">Attendance</a>
+            <a href="/admin_cert.html" class="nav-item-link">Certificates</a>
+            <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+            <a href="/admin_proj.html" class="nav-item-link">Projects</a>
+            <a href="/admin_intern.html" class="nav-item-link">Internships</a>
+            <a href="/admin_place.html" class="nav-item-link">Placements</a>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="header-action-row">
+            <h1 class="mb-0">Attendance Management</h1>
+            <button class="btn btn-add-record" data-bs-toggle="modal" data-bs-target="#addRecordModal">
+                <i class="bi bi-plus-circle-fill"></i> Add Record
+            </button>
+        </div>
+        <!-- Stats Cards Row -->
+        <div class="row mb-3">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card stats-total-students">
+                    <div>
+                        <div class="stats-label">Total Students</div>
+                        <div class="stats-value" id="statsTotalStudents">7</div>
+                    </div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-people-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card stats-total-teachers">
+                    <div>
+                        <div class="stats-label">Total Teachers</div>
+                        <div class="stats-value" id="statsTotalTeachers">5</div>
+                    </div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-mortarboard-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card stats-avg-student">
+                    <div>
+                        <div class="stats-label">Avg Student %</div>
+                        <div class="stats-value" id="statsAvgStudent">87%</div>
+                    </div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-calendar-check-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card stats-avg-teacher">
+                    <div>
+                        <div class="stats-label">Avg Teacher %</div>
+                        <div class="stats-value" id="statsAvgTeacher">97%</div>
+                    </div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-calendar-check-fill"></i></div>
+                </div>
+            </div>
+        </div>
+        <!-- Leaderboards Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="leaderboard-card">
+                    <h2 class="leaderboard-title">Top Students</h2>
+                    <ul class="rank-list">
+                        <li class="rank-item rank-1">
+                            <div class="rank-number-icon">#1</div>
+                            <div class="rank-details">
+                                <div class="rank-name">Kavya Reddy</div>
+                                <div class="rank-subtext">Computer Science</div>
+                            </div>
+                            <span class="rank-percentage">95%</span>
+                        </li>
+                        <li class="rank-item rank-2">
+                            <div class="rank-number-icon">#2</div>
+                            <div class="rank-details">
+                                <div class="rank-name">Priya Sharma</div>
+                                <div class="rank-subtext">Computer Science</div>
+                            </div>
+                            <span class="rank-percentage">92%</span>
+                        </li>
+                        <li class="rank-item rank-3">
+                            <div class="rank-number-icon">#3</div>
+                            <div class="rank-details">
+                                <div class="rank-name">Rohan Malhotra</div>
+                                <div class="rank-subtext">Mechanical</div>
+                            </div>
+                            <span class="rank-percentage">90%</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="leaderboard-card">
+                    <h2 class="leaderboard-title">Top Teachers</h2>
+                    <ul class="rank-list">
+                        <li class="rank-item teacher-rank-1">
+                            <div class="rank-number-icon" style="color: var(--rank-1-color);">#1</div>
+                            <div class="rank-details">
+                                <div class="rank-name">Dr. Vikram Singh</div>
+                                <div class="rank-subtext">Electronics</div>
+                            </div>
+                            <span class="rank-percentage">99%</span>
+                        </li>
+                        <li class="rank-item teacher-rank-2">
+                            <div class="rank-number-icon" style="color: var(--admin-subtext);">#2</div>
+                            <div class="rank-details">
+                                <div class="rank-name">Dr. Amit Kumar</div>
+                                <div class="rank-subtext">Computer Science</div>
+                            </div>
+                            <span class="rank-percentage">98%</span>
+                        </li>
+                        <li class="rank-item teacher-rank-3">
+                            <div class="rank-number-icon" style="color: #cd7f32;">#3</div>
+                            <div class="rank-details">
+                                <div class="rank-name">Prof. Meera Nair</div>
+                                <div class="rank-subtext">Electronics</div>
+                            </div>
+                            <span class="rank-percentage">97%</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="filter-panel-row mb-3">
+            <select class="filter-dropdown" id="filterDept">
+                <option value="All">All Departments</option>
+                <option>Computer Science</option>
+                <option>Electronics</option>
+                <option>Mechanical</option>
+                <option>Mathematics</option>
+                <option>Physics</option>
+                <option>Management</option>
+                <option>Chemistry</option>
+            </select>
+            <select class="filter-dropdown" id="filterRole">
+                <option value="All">All Roles</option>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+            </select>
+            <input type="text" class="filter-search" placeholder="Search by name..." id="filterSearch">
+        </div>
+        <div class="attendance-panel-container mb-5">
+            <table class="attendance-table" id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">Name</th>
+                        <th style="width: 10%;">Role</th>
+                        <th style="width: 16%;">Department</th>
+                        <th style="width: 13%;">Days Present</th>
+                        <th style="width: 14%;">Percentage</th>
+                        <th style="width: 10%;">Points</th>
+                        <th style="width: 11%;">Status</th>
+                        <th style="width: 8%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <!-- Add Record Modal -->
+    <div class="modal fade" id="addRecordModal" tabindex="-1" aria-labelledby="addRecordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addRecordModalLabel">Add Attendance Record</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label for="recordName" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="recordName" placeholder="Enter Student or Teacher Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="recordRole" class="form-label">Role</label>
+                            <select class="form-select" id="recordRole" required>
+                                <option>Student</option>
+                                <option>Teacher</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="recordDepartment" class="form-label">Department</label>
+                            <input type="text" class="form-control" id="recordDepartment" placeholder="e.g., Computer Science" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="daysPresent" class="form-label">Days Present</label>
+                                <input type="number" class="form-control" id="daysPresent" placeholder="0" required>
+                            </div>
+                            <div class="col-6">
+                                <label for="totalDays" class="form-label">Total Days</label>
+                                <input type="number" class="form-control total-days-input" id="totalDays" value="60" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-modal-primary" id="addRecordBtn">Add Record</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Record Modal -->
+    <div class="modal fade" id="editRecordModal" tabindex="-1" aria-labelledby="editRecordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editRecordModalLabel">Edit Attendance Record</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <input type="hidden" id="editIndex">
+                        <div class="mb-3">
+                            <label for="editName" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="editName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editRole" class="form-label">Role</label>
+                            <select class="form-select" id="editRole" required>
+                                <option>Student</option>
+                                <option>Teacher</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editDept" class="form-label">Department</label>
+                            <input type="text" class="form-control" id="editDept" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="editPresent" class="form-label">Days Present</label>
+                                <input type="number" class="form-control" id="editPresent" required>
+                            </div>
+                            <div class="col-6">
+                                <label for="editTotal" class="form-label">Total Days</label>
+                                <input type="number" class="form-control" id="editTotal" value="60" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-modal-primary" id="saveEditBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Use initial data if localStorage is empty
+        let initialRecords = [
+             // COMPUTER SCIENCE
+            {name:'Kavya Reddy', role:'student', dept:'Computer Science', present:56, total:60, percent:93, points:93, status:'Excellent'},
+            {name:'Priya Sharma', role:'student', dept:'Computer Science', present:55, total:60, percent:92, points:92, status:'Excellent'},
+            {name:'Rahul Verma', role:'student', dept:'Computer Science', present:53, total:60, percent:88, points:88, status:'Good'},
+            {name:'Siddharth Rao', role:'student', dept:'Computer Science', present:50, total:60, percent:83, points:83, status:'Good'},
+            {name:'Twinkle Shah', role:'student', dept:'Computer Science', present:39, total:60, percent:65, points:65, status:'Poor'},
+            {name:'Dr. Amit Kumar', role:'teacher', dept:'Computer Science', present:59, total:60, percent:98, points:"-", status:'Excellent'},
+            {name:'Prof. Sneha Reddy', role:'teacher', dept:'Computer Science', present:56, total:60, percent:93, points:"-", status:'Excellent'},
+            // ELECTRONICS
+            {name:'Arjun Kumar', role:'student', dept:'Electronics', present:51, total:60, percent:85, points:85, status:'Average'},
+            {name:'Sneha Gupta', role:'student', dept:'Electronics', present:54, total:60, percent:90, points:90, status:'Excellent'},
+            {name:'Shruti Menon', role:'student', dept:'Electronics', present:40, total:60, percent:67, points:67, status:'Poor'},
+            {name:'Dr. Vikram Singh', role:'teacher', dept:'Electronics', present:59, total:60, percent:99, points:"-", status:'Excellent'},
+            {name:'Prof. Meera Nair', role:'teacher', dept:'Electronics', present:58, total:60, percent:97, points:"-", status:'Excellent'},
+            // MECHANICAL
+            {name:'Rohan Malhotra', role:'student', dept:'Mechanical', present:52, total:60, percent:87, points:87, status:'Good'},
+            {name:'Ishita Joshi', role:'student', dept:'Mechanical', present:44, total:60, percent:73, points:73, status:'Average'},
+            {name:'Amit Chauhan', role:'student', dept:'Mechanical', present:56, total:60, percent:93, points:93, status:'Excellent'},
+            {name:'Prof. Kavita Desai', role:'teacher', dept:'Mechanical', present:55, total:60, percent:92, points:"-", status:'Excellent'},
+        ];
+
+        // LOCAL STORAGE FUNCTIONS
+        function getAttendanceData() {
+            const str = localStorage.getItem('attendanceData');
+            if (str) return JSON.parse(str);
+            localStorage.setItem('attendanceData', JSON.stringify(initialRecords));
+            return JSON.parse(localStorage.getItem('attendanceData'));
+        }
+        function setAttendanceData(data) {
+            localStorage.setItem('attendanceData', JSON.stringify(data));
+        }
+
+        let filterDept = 'All', filterRole = 'All', filterText = '';
+        
+        // UTILITY FUNCTIONS
+        function calculateStatus(percent) {
+            if (percent >= 90) return 'Excellent';
+            if (percent >= 80) return 'Good';
+            if (percent >= 70) return 'Average';
+            return 'Poor';
+        }
+        function statusClass(status) {
+            if (/excellent/i.test(status)) return 'status-excellent';
+            if (/good/i.test(status)) return 'status-good';
+            if (/average/i.test(status)) return 'status-average';
+            if (/poor/i.test(status)) return 'status-poor';
+            return '';
+        }
+        
+        // MAIN RENDERING AND STATS UPDATE
+        function updateStats() {
+            const data = getAttendanceData();
+            let s = data.filter(r => r.role === 'student'),
+                t = data.filter(r => r.role === 'teacher');
+            let avgS = s.length ? Math.round(s.reduce((acc, x) => acc + x.percent, 0) / s.length) : 0;
+            let avgT = t.length ? Math.round(t.reduce((acc, x) => acc + x.percent, 0) / t.length) : 0;
+
+            document.getElementById("statsTotalStudents").textContent = s.length;
+            document.getElementById("statsTotalTeachers").textContent = t.length;
+            document.getElementById("statsAvgStudent").textContent = isNaN(avgS) ? '0%' : `${avgS}%`;
+            document.getElementById("statsAvgTeacher").textContent = isNaN(avgT) ? '0%' : `${avgT}%`;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('attendanceTableBody');
+            const data = getAttendanceData();
+            let filtered = data;
+
+            // Apply Filters
+            if (filterDept !== "All") filtered = filtered.filter(r => r.dept && r.dept.toLowerCase() === filterDept.toLowerCase());
+            if (filterRole !== "All") filtered = filtered.filter(r => r.role && r.role.toLowerCase() === filterRole.toLowerCase());
+            if (filterText && filterText.trim()) filtered = filtered.filter(r => (r.name && r.name.toLowerCase().includes(filterText.toLowerCase())));
+            
+            let html = '';
+            if (!filtered.length) {
+                html = `<tr><td colspan="8" style="text-align:center;">No records found</td></tr>`;
+            } else {
+                filtered.forEach((rec, idx) => {
+                    html += `<tr>
+                        <td>${rec.name}</td>
+                        <td>${rec.role.charAt(0).toUpperCase() + rec.role.slice(1)}</td>
+                        <td>${rec.dept}</td>
+                        <td>${rec.present}/${rec.total}</td>
+                        <td>${rec.percent}%</td>
+                        <td>${rec.points}</td>
+                        <td><span class="status-badge ${statusClass(rec.status)}">${rec.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info btn-edit" data-idx="${data.findIndex(d => d.name === rec.name && d.dept === rec.dept)}"><i class="bi bi-pencil-square"></i></button>
+                        </td>
+                    </tr>`;
+                });
+            }
+            tbody.innerHTML = html;
+            updateStats();
+        }
+
+        // EVENT LISTENERS AND MODAL LOGIC
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+
+            // Filter Event Handlers
+            document.getElementById('filterDept').addEventListener('change', function(){ filterDept = this.value; renderTable(); });
+            document.getElementById('filterRole').addEventListener('change', function(){ filterRole = this.value; renderTable(); });
+            document.getElementById('filterSearch').addEventListener('input', function(){ filterText = this.value; renderTable(); });
+
+            // Add Record Button Logic
+            document.getElementById('addRecordBtn').addEventListener('click', function(){
+                const name = document.getElementById('recordName').value.trim();
+                const role = document.getElementById('recordRole').value.toLowerCase();
+                const dept = document.getElementById('recordDepartment').value.trim();
+                const present = parseInt(document.getElementById('daysPresent').value, 10) || 0;
+                const total = parseInt(document.getElementById('totalDays').value, 10) || 60;
+                
+                if (!name || !role || !dept) return;
+
+                const percent = total ? Math.round(present/total*100) : 0;
+                let points = role === "teacher" ? '-' : percent;
+                let status = calculateStatus(percent);
+
+                let data = getAttendanceData();
+                data.push({name, role, dept, present, total, percent, points, status});
+                setAttendanceData(data);
+                renderTable();
+                bootstrap.Modal.getInstance(document.getElementById('addRecordModal')).hide();
+            });
+
+            // Edit Modal Logic (Populate fields)
+            document.getElementById('attendanceTableBody').addEventListener('click', function(e){
+                const btn = e.target.closest('.btn-edit');
+                if(!btn) return;
+                const globalIndex = parseInt(btn.getAttribute('data-idx'));
+                let data = getAttendanceData();
+                let rec = data[globalIndex];
+                
+                document.getElementById('editIndex').value = globalIndex;
+                document.getElementById('editName').value = rec.name;
+                document.getElementById('editRole').value = rec.role.charAt(0).toUpperCase() + rec.role.slice(1);
+                document.getElementById('editDept').value = rec.dept;
+                document.getElementById('editPresent').value = rec.present;
+                document.getElementById('editTotal').value = rec.total;
+                
+                var modal = new bootstrap.Modal(document.getElementById('editRecordModal'));
+                modal.show();
+            });
+
+            // Save Edit Logic
+            document.getElementById('saveEditBtn').addEventListener('click', function(){
+                const globalIndex = parseInt(document.getElementById('editIndex').value);
+                const name = document.getElementById('editName').value.trim();
+                const role = document.getElementById('editRole').value.toLowerCase();
+                const dept = document.getElementById('editDept').value.trim();
+                const present = parseInt(document.getElementById('editPresent').value, 10) || 0;
+                const total = parseInt(document.getElementById('editTotal').value, 10) || 60;
+                
+                if (!name || !role || !dept) return;
+
+                const percent = total ? Math.round(present/total*100) : 0;
+                let points = role === "teacher" ? '-' : percent;
+                let status = calculateStatus(percent);
+                
+                let data = getAttendanceData();
+                data[globalIndex] = {name, role, dept, present, total, percent, points, status};
+                setAttendanceData(data);
+                renderTable();
+                bootstrap.Modal.getInstance(document.getElementById('editRecordModal')).hide();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal - Certificates Verification</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teacher-dark-bg: #121217;
+      --teacher-card-bg: #1c1c24;
+      --teacher-header-bg: #1c1c24;
+      --teacher-primary: #38e4a9;
+      --teacher-secondary: #8c52ff;
+      --teacher-danger: #ff5757;
+      --teacher-info: #35b3ee;
+      --teacher-text: #e0e0e0;
+      --teacher-subtext: #a0a0a0;
+      --teacher-border: rgba(255,255,255,0.08);
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--teacher-dark-bg); color: var(--teacher-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--teacher-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--teacher-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--teacher-text);}
+    .portal-header .portal-subtext { color: var(--teacher-subtext); font-size: .8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--teacher-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--teacher-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--teacher-primary);}
+    .secondary-nav { background-color: var(--teacher-card-bg); padding: 0 40px; border-bottom: 1px solid var(--teacher-border); margin-bottom: 30px;}
+    .nav-item-link { color: var(--teacher-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link.active-tab { color: var(--teacher-primary); border-bottom: 3px solid var(--teacher-primary); background-color: var(--teacher-dark-bg);}
+    .section-title {font-size: 1.35rem; color: var(--teacher-info); font-weight:700; margin:36px 0 19px 0;}
+    .cert-card { background-color: var(--teacher-card-bg); border: 1.5px solid var(--teacher-border); border-radius: 8px; padding: 24px; margin-bottom:24px; box-shadow: 0 4px 22px #38e4a915; position:relative; display:flex; flex-direction:column; gap:8px;}
+    .cert-status-tag { font-size: .85rem; font-weight: 700; border-radius: 4px; padding: 3px 12px; display:inline-block; background: var(--teacher-primary); color: var(--teacher-dark-bg); margin-bottom:2px;}
+    .tag-associate {background: var(--teacher-info); color:#fff;}
+    .cert-student-row {margin-bottom: 6px;}
+    .cert-student-id {color: var(--teacher-secondary); background: var(--teacher-dark-bg); border-radius:3px;font-weight:700;font-size:.9rem;display:inline-block;margin-left:9px;padding:2.5px 7px;}
+    .cert-view-btn {position: absolute;top:18px;right:18px;background:var(--teacher-info);color:#fff;font-weight:700;border:none;font-size:1rem;border-radius:7px;padding:6px 21px;box-shadow:0 2px 9px #35b3ee38; transition:.12s;}
+    .cert-view-btn:hover { background: var(--teacher-primary); color:#101217;}
+    .cert-title {font-weight: 700; font-size:1.18rem; margin-top:8px;}
+    .cert-provider, .cert-duration, .cert-desc {color: var(--teacher-subtext);}
+    .cert-footer-extra {margin-top:.4em;}
+    .cert-points {font-size:1.06rem;font-weight:800;color:var(--teacher-secondary);margin-top:4px;}
+    .cert-points i {color:var(--teacher-secondary);margin-right:6px;}
+    .cert-rejected { border-color: var(--teacher-danger); box-shadow: 0 4px 12px #ff575733;}
+    .cert-reason {color:var(--teacher-danger);font-size:.99rem;margin-top:8px;}
+    .modal-content { background-color: var(--teacher-card-bg); color: var(--teacher-text); border-radius:8px;}
+    .modal-header { border-bottom: 1px solid var(--teacher-border); position:relative; }
+    .modal-title { font-size: 1.25rem; font-weight: 700; }
+    .modal-body { padding: 22px;}
+    .btn-close { filter: invert(1); position: absolute; right: 15px; top: 15px; opacity: 0.8; background: none; border: none; font-size: 1.2rem;}
+    .modal-cert-img {width: 100%; max-width:360px; border-radius:10px; box-shadow:0 2px 8px #38e4a920;margin-bottom:14px;}
+    .modal-cert-meta {font-size:1.1rem;}
+    .modal-cert-points {font-weight:700;font-size:1.2rem;color:var(--teacher-secondary);}
+    .modal-row-actions {margin-top:20px;}
+    .modal-reject-area textarea {width:100%;height:45px;border-radius:7px;border:1px solid var(--teacher-danger);margin-top:8px;font-size:.97rem;}
+    @media (max-width: 768px) {.container-fluid{padding:12px;}}
+    @media (max-width: 540px) {.cert-card,.modal-content{padding:8px;}}
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Teacher Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Prof. Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/notice_teach.html" class="nav-item-link">Notices</a>
+      <a href="/attendence_teach.html" class="nav-item-link">Attendance</a>
+      <a href="/certi_teacher.html" class="nav-item-link active-tab">Certificates</a>
+      <a href="/project_teach.html" class="nav-item-link">Projects</a>
+      <a href="/internship_teach.html" class="nav-item-link">Internships</a>
+      <a href="/place_teach.html" class="nav-item-link">Placements</a>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="page-header-action">
+      <h1>Certificate Verification Queue</h1>
+      <span></span>
+    </div>
+    <!-- Verification Queue -->
+    <div class="section-title">Pending Certificate Verification</div>
+    <div class="row g-4 mb-4" id="certificatesList"></div>
+    <!-- Certified (Accepted) -->
+    <div class="section-title">Certified Certificates</div>
+    <div class="row g-4 mb-4" id="certifiedList"></div>
+    <!-- Rejected -->
+    <div class="section-title">Rejected Certificates</div>
+    <div class="row g-4 mb-4" id="rejectedList"></div>
+  </div>
+  <!-- MODAL: Certificate Details / Verification -->
+  <div class="modal fade" id="certificateDetailsModal" tabindex="-1" aria-labelledby="certificateDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="certificateDetailsModalLabel"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x-lg"></i> 
+          </button>
+        </div>
+        <div class="modal-body" id="certificateDetailBody"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = 'certVerificationData2';
+
+    const DEFAULT_DATA = {
+      certificatesQueue: [
+        {certTitle:"AWS Certified Solutions Architect", certProvider:"Amazon Web Services", certStudent:"Priya Sharma", certStudentId:"STD018", certLevel:"Professional", certImg:"image/certificate1.png", certDesc:"Cloud architecture design and implementation, expert-level.", certDuration:"3 months", statusColor:"tag-professional"},
+        {certTitle:"Azure Administrator (Associate)", certProvider:"Microsoft", certStudent:"Arjun Das", certStudentId:"STD001", certLevel:"Associate", certImg:"image/certificate1.png", certDesc:"Fundamentals of deployment, security, and management on Azure.", certDuration:"2 months", statusColor:"tag-associate"},
+        {certTitle:"AWS Data Engineer", certProvider:"Amazon Web Services", certStudent:"Shivank Jain", certStudentId:"STD003", certLevel:"Associate", certImg:"image/certificate1.png", certDesc:"Big data engineering, analysis, pipeline setup in AWS.", certDuration:"2 months", statusColor:"tag-associate"},
+        {certTitle:"Google ML Professional", certProvider:"Google", certStudent:"Ananya Patel", certStudentId:"STD008", certLevel:"Professional", certImg:"image/certificate1.png", certDesc:"ML-powered solution deployment using Google Cloud Vertex AI.", certDuration:"2 months", statusColor:"tag-professional"},
+        {certTitle:"Unity Game Developer", certProvider:"Unity", certStudent:"Nitish Kumar", certStudentId:"STD017", certLevel:"Associate", certImg:"image/certificate1.png", certDesc:"Cross-platform game and graphics pipeline – Unity.", certDuration:"4 months", statusColor:"tag-associate"},
+        {certTitle:"DevOps Automation", certProvider:"Udacity", certStudent:"Kiara Iyer", certStudentId:"STD016", certLevel:"Professional", certImg:"image/certificate1.png", certDesc:"CI/CD, Jenkins, Docker, and GitHub Actions for automation.", certDuration:"3 months", statusColor:"tag-professional"},
+        {certTitle:"Microsoft Power BI Analyst", certProvider:"Microsoft", certStudent:"Riya Iyer", certStudentId:"STD009", certLevel:"Associate", certImg:"image/certificate1.png", certDesc:"Data modeling, transformation, visualization using Power BI.", certDuration:"2 months", statusColor:"tag-associate"},
+        {certTitle:"React Developer (Meta)", certProvider:"Meta", certStudent:"Ira Mehta", certStudentId:"STD002", certLevel:"Professional", certImg:"image/certificate1.png", certDesc:"Component driven web app development using React.", certDuration:"1 month", statusColor:"tag-professional"},
+        {certTitle:"Python for Everybody", certProvider:"Coursera", certStudent:"Dinesh Thakur", certStudentId:"STD014", certLevel:"Associate", certImg:"image/certificate1.png", certDesc:"Programming basics in Python: data, loops, and APIs.", certDuration:"1 month", statusColor:"tag-associate"},
+        {certTitle:"Oracle Java SE 11 Programmer", certProvider:"Oracle", certStudent:"Simran Gill", certStudentId:"STD012", certLevel:"Professional", certImg:"image/certificate1.png", certDesc:"Fundamental and advanced Java topics for Oracle SE 11.", certDuration:"2 months", statusColor:"tag-professional"}
+      ],
+      certified: [
+        {certTitle:"Certified Kubernetes Administrator", certProvider:"CNCF", certStudent:"Rahul Verma", certStudentId:"STD019", certLevel:"Professional", certImg:"image/certificate1.png", certDesc:"Master orchestration using Kubernetes in real environments.", certDuration:"2 months", statusColor:"tag-professional", credits:90},
+        {certTitle:"Google Cloud Professional", certProvider:"Google Cloud", certStudent:"Sneha Reddy", certStudentId:"STD020", certLevel:"Professional", certImg:"image/certificate1.png", certDesc:"Deployment, scalable and reliable CI/CD.", certDuration:"2 months", statusColor:"tag-professional", credits:100}
+      ],
+      rejected: [
+        {certTitle:"IBM Cybersecurity Analyst", certProvider:"IBM", certStudent:"Harshita Singh", certStudentId:"STD010", certLevel:"Associate", certImg:"image/certificate1.png", certDesc:"Network, threat analysis and SOC workflow.", certDuration:"2 months", statusColor:"tag-associate", reason:"Certificate photo not clear."}
+      ]
+    };
+
+    function loadData() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({certificatesQueue, certified, rejected}));
+    }
+
+    let {certificatesQueue, certified, rejected} = loadData();
+    let currentCertIdx = null;
+
+    function renderCertificates() {
+      // Verification queue
+      const queue = document.getElementById("certificatesList");
+      queue.innerHTML = "";
+      certificatesQueue.forEach((c, idx) => {
+        queue.innerHTML += `
+          <div class="col-lg-6 col-md-12">
+            <div class="cert-card">
+              <span class="cert-status-tag ${c.statusColor}">${c.certLevel}</span>
+              <div class="cert-student-row">
+                <b>Sender: ${c.certStudent}</b> 
+                <span class="cert-student-id">${c.certStudentId}</span>
+              </div>
+              <h3 class="cert-title">${c.certTitle}</h3>
+              <span class="cert-provider">${c.certProvider}</span>
+              <span class="cert-duration">${c.certDuration}</span>
+              <span class="cert-desc cert-footer-extra">${c.certDesc}</span>
+              <button class="cert-view-btn" onclick="viewCertDetail(${idx})"><i class="bi bi-eye-fill"></i> View</button>
+            </div>
+          </div>`;
+      });
+      // Certified
+      const accepted = document.getElementById("certifiedList");
+      accepted.innerHTML = "";
+      certified.forEach(c=>{
+        accepted.innerHTML += `
+          <div class="col-lg-6 col-md-12">
+            <div class="cert-card">
+              <span class="cert-status-tag ${c.statusColor}">${c.certLevel}</span>
+              <div class="cert-student-row">
+                <b>Sender: ${c.certStudent}</b> 
+                <span class="cert-student-id">${c.certStudentId}</span>
+              </div>
+              <h3 class="cert-title">${c.certTitle}</h3>
+              <span class="cert-provider">${c.certProvider}</span>
+              <span class="cert-duration">${c.certDuration}</span>
+              <span class="cert-desc cert-footer-extra">${c.certDesc}</span>
+              <div class="cert-points"><i class="bi bi-star-fill"></i> Awarded Points: ${c.credits || 0}</div>
+            </div>
+          </div>
+        `;
+      });
+      // Rejected section
+      const rejectedList = document.getElementById("rejectedList");
+      rejectedList.innerHTML = "";
+      rejected.forEach(c=>{
+        rejectedList.innerHTML += `
+          <div class="col-lg-6 col-md-12">
+            <div class="cert-card cert-rejected">
+              <span class="cert-status-tag ${c.statusColor}">${c.certLevel}</span>
+              <div class="cert-student-row">
+                <b>Sender: ${c.certStudent}</b> 
+                <span class="cert-student-id">${c.certStudentId}</span>
+              </div>
+              <h3 class="cert-title">${c.certTitle}</h3>
+              <span class="cert-provider">${c.certProvider}</span>
+              <span class="cert-duration">${c.certDuration}</span>
+              <span class="cert-desc cert-footer-extra">${c.certDesc}</span>
+              <div class="cert-reason"><i class="bi bi-x-circle-fill"></i> ${c.reason || "Invalid/duplicate certificate."}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    window.viewCertDetail = function(idx) {
+      currentCertIdx = idx;
+      const cert = certificatesQueue[idx];
+      document.getElementById("certificateDetailsModalLabel").textContent = `${cert.certTitle} – ${cert.certStudent}`;
+      document.getElementById("certificateDetailBody").innerHTML = `
+        <img class="modal-cert-img" src="${cert.certImg}" alt="Certificate Image"/>
+        <div class="modal-cert-meta mb-2">
+          <b>Student Name:</b> ${cert.certStudent}<br>
+          <b>Student ID:</b> ${cert.certStudentId}<br>
+          <b>Generated By:</b> ${cert.certProvider}<br>
+          <b>Certificate:</b> ${cert.certTitle}<br>
+          <b>Level:</b> <span class="cert-status-tag ${cert.statusColor}">${cert.certLevel}</span><br>
+          <b>Study Duration:</b> ${cert.certDuration}<br>
+        </div>
+        <div class="cert-desc mb-2"><b>Description:</b> ${cert.certDesc}</div>
+        <div class="modal-cert-points">
+          <label for="assignCredits"><b>Assign Credits:</b></label>
+          <input id="assignCredits" type="number" min="0" max="200" value="100" class="form-control" style="margin-top:7px;max-width:130px;display:inline-block;" />
+        </div>
+        <div class="modal-row-actions mt-2">
+          <button class="btn btn-success me-3" onclick="acceptCert()"> <i class="bi bi-check-circle-fill"></i> Verify & Assign</button>
+          <button class="btn btn-danger" onclick="rejectCert()"><i class="bi bi-x-circle-fill"></i> Reject</button>
+        </div>
+        <div class="modal-reject-area mt-3">
+          <label for="certRejectReason" style="color:var(--teacher-danger);font-weight:600;font-size:.95rem;">Reason for rejection (if rejecting):</label>
+          <textarea id="certRejectReason" class="form-control" placeholder="Enter reason..."></textarea>
+        </div>
+      `;
+      new bootstrap.Modal(document.getElementById("certificateDetailsModal")).show();
+    };
+
+    window.acceptCert = function() {
+      const idx = currentCertIdx;
+      if (idx === null) return;
+      let creditsVal = parseInt(document.getElementById("assignCredits").value);
+      if (isNaN(creditsVal) || creditsVal < 0) creditsVal = 0;
+      let cert = certificatesQueue[idx];
+      cert.credits = creditsVal;
+      certified.unshift(cert); // to certified
+      certificatesQueue.splice(idx, 1);
+      currentCertIdx = null;
+      saveData();
+      renderCertificates();
+      bootstrap.Modal.getInstance(document.getElementById("certificateDetailsModal")).hide();
+    };
+
+    window.rejectCert = function() {
+      const idx = currentCertIdx;
+      if (idx === null) return;
+      let cert = certificatesQueue[idx];
+      cert.reason = document.getElementById("certRejectReason").value || "No reason provided.";
+      rejected.unshift(cert); // to rejected
+      certificatesQueue.splice(idx, 1);
+      currentCertIdx = null;
+      saveData();
+      renderCertificates();
+      bootstrap.Modal.getInstance(document.getElementById("certificateDetailsModal")).hide();
+    };
+
+    // Render at load and whenever changed
+    renderCertificates();
+  </script>
+</body>
+</html>

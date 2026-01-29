@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal - Analytics Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --admin-dark-bg: #121217;
+      --admin-card-bg: #1c1c24;
+      --admin-primary: #38e4a9;
+      --admin-secondary: #8c52ff;
+      --admin-info: #35b3ee;
+      --admin-text: #e0e0e0;
+      --admin-subtext: #a0a0a0;
+      --admin-border: rgba(255, 255, 255, 0.08);
+      --rank-1-bg: rgba(56, 228, 169, 0.15);
+      --rank-2-bg: rgba(140, 82, 255, 0.15);
+      --rank-3-bg: rgba(53, 179, 238, 0.15);
+      --rank-other-bg: var(--admin-card-bg);
+      --rank-text: var(--admin-text);
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--admin-dark-bg); color: var(--admin-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border);}
+    .portal-header .portal-name { font-weight: 700; color: var(--admin-text); }
+    .portal-header .portal-subtext { color: var(--admin-subtext); font-size: 0.8rem; margin-left: 10px;}
+    .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 30px;}
+    .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg);}
+    .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+    
+    .section-title { font-size: 1.8rem; font-weight: 600; margin-bottom: 30px; }
+    .stats-card { background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 25px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; position: relative;}
+    .stat-label { font-size: 0.9rem; color: var(--admin-subtext); font-weight: 500; }
+    .stat-value { font-size: 2.2rem; font-weight: 700; line-height: 1.2; margin-top: 5px; }
+    .stat-change { font-size: 0.9rem; font-weight: 500; color: var(--admin-primary); }
+    .stat-icon { font-size: 2.5rem; position: absolute; right: 25px; top: 25px; }
+    .icon-students,.icon-teachers,.icon-certs,.icon-projects,.icon-internships,.icon-placements { opacity: 0.8;}
+    .icon-students,.icon-teachers,.icon-internships,.icon-placements { color: var(--admin-primary);}
+    .icon-certs { color: var(--admin-secondary);}
+    .icon-projects { color: var(--admin-info);}
+    .activity-card { background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 25px; height: 100%; }
+    .activity-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 20px; }
+    .activity-item { padding: 10px 0; border-bottom: 1px solid var(--admin-border); display: flex; justify-content: space-between; align-items: flex-start; }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-type { font-weight: 600; margin-bottom: 2px; font-size: 0.95rem; }
+    .activity-detail { color: var(--admin-subtext); font-size: 0.9rem; }
+    .activity-time { color: var(--admin-subtext); font-size: 0.85rem; white-space: nowrap; }
+    .top-students-list { list-style: none; padding: 0; margin: 0;}
+    .student-rank-item { padding: 15px 0; border-bottom: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: space-between;}
+    .student-rank-item:last-child { border-bottom: none;}
+    .rank-badge { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-right: 15px;}
+    .rank-1-badge { background-color: #ffd700; color: var(--admin-dark-bg);}
+    .rank-2-badge { background-color: silver; color: var(--admin-dark-bg);}
+    .rank-3-badge { background-color: var(--admin-info); color: white;}
+    .student-details { flex-grow: 1; line-height: 1.2;}
+    .student-name { font-weight: 600;}
+    .student-certs { font-size: 0.85rem; color: var(--admin-subtext);}
+    .student-points { font-weight: 700; color: var(--admin-primary); font-size: 1.1rem; }
+            .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+
+    /* Leaderboard styles */
+    .leaderboard-section { margin-top:55px; }
+    .leaderboard-container { background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 30px; margin-bottom: 40px;}
+    .leaderboard-title { font-size: 1.5rem; font-weight: 600; color: var(--admin-primary); margin-bottom: 20px;}
+    .leaderboard-title i { margin-right: 10px;}
+    .leaderboard-table { width: 100%; border-collapse: separate; border-spacing: 0 5px;}
+    .leaderboard-table th { color: var(--admin-subtext); font-weight: 500; font-size: 0.9rem; padding: 10px 15px; border-bottom: 1px solid var(--admin-border); text-align: left;}
+    .leaderboard-table td { padding: 12px 15px; font-size: 0.95rem; color: var(--rank-text); font-weight: 500; vertical-align: middle;}
+    .leaderboard-table tr { background-color: var(--rank-other-bg); transition: background-color 0.2s;}
+    .leaderboard-table tr:hover { background-color: rgba(255,255,255,0.04);}
+    .rank-row { border-radius: 6px;}
+    .rank-1-row { background-color: var(--rank-1-bg); font-weight: 600;}
+    .rank-2-row { background-color: var(--rank-2-bg); font-weight: 600;}
+    .rank-3-row { background-color: var(--rank-3-bg); font-weight: 600;}
+    .rank-number { font-weight: 700;}
+    .rank-1-row .rank-number { color: var(--admin-primary);}
+    .rank-2-row .rank-number { color: var(--admin-secondary);}
+    .rank-3-row .rank-number { color: var(--admin-info);}
+    .points-col { font-weight: 700; color: var(--admin-primary);}
+    .achievement-badge { font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; display: inline-flex; align-items: center;}
+    .achievement-badge i { margin-right: 5px;}
+    .badge-champion { background-color: var(--admin-primary); color: var(--admin-dark-bg);}
+    .badge-runnerup { background-color: var(--admin-secondary); color: white;}
+    .badge-thirdplace { background-color: var(--admin-info); color: white;}
+    @media (max-width:800px){
+        .leaderboard-table {display:block; overflow-x:auto; width:100%;}
+        .leaderboard-table thead,.leaderboard-table tbody {white-space:nowrap;}
+        .container-fluid{padding: 12px;}
+        .leaderboard-title, .leaderboard-table th, .leaderboard-table td {padding-left:8px; padding-right:8px;}
+    }
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    
+  </style>
+</head>
+<body>
+<div class="portal-header d-flex justify-content-between align-items-center">
+  <div class="d-flex align-items-center">
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Admin Portal</span>
+  </div>
+  <div class="user-profile d-flex align-items-center">
+        <span class="me-3">Admin User</span>
+        <div class="user-avatar" style="background-color: var(--admin-secondary);"></div>
+        <a href="index.html" class="btn-logout">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+  </div>
+</div>
+<div class="secondary-nav">
+  <div class="d-flex">
+      <a href="/admin.html" class="nav-item-link active-tab">Analytics</a>
+      <a href="/admin_stud.html" class="nav-item-link">Students</a>
+      <a href="/admin_teach.html" class="nav-item-link">Teachers</a>
+      <a href="/admin_att.html" class="nav-item-link">Attendance</a>
+      <a href="/admin_cert.html" class="nav-item-link">Certificates</a>
+      <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+      <a href="/admin_proj.html" class="nav-item-link">Projects</a>
+      <a href="/admin_intern.html" class="nav-item-link">Internships</a>
+      <a href="/admin_place.html" class="nav-item-link">Placements</a>
+  </div>
+</div>
+<div class="container-fluid">
+  <h1 class="section-title">Platform Overview</h1>
+  <div class="row g-4 mb-4">
+      <div class="col-lg-4 col-md-6">
+          <div class="stats-card">
+              <div>
+                  <div class="stat-label">Total Students</div>
+                  <div class="stat-value">1,842</div>
+                  <div class="stat-change">+15% from last month</div>
+              </div>
+              <i class="bi bi-people-fill stat-icon icon-students"></i>
+          </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+          <div class="stats-card">
+              <div>
+                  <div class="stat-label">Total Teachers</div>
+                  <div class="stat-value">87</div>
+                  <div class="stat-change">+8% from last month</div>
+              </div>
+              <i class="bi bi-mortarboard-fill stat-icon icon-teachers"></i>
+          </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+          <div class="stats-card">
+              <div>
+                  <div class="stat-label">Certificates Issued</div>
+                  <div class="stat-value">4,521</div>
+                  <div class="stat-change">+28% from last month</div>
+              </div>
+              <i class="bi bi-bookmark-fill stat-icon icon-certs"></i>
+          </div>
+      </div>
+  </div>
+  <div class="row g-4 mb-5">
+      <div class="col-lg-4 col-md-6">
+          <div class="stats-card">
+              <div>
+                  <div class="stat-label">Active Projects</div>
+                  <div class="stat-value">256</div>
+                  <div class="stat-change">+12% from last month</div>
+              </div>
+              <i class="bi bi-code-slash stat-icon icon-projects"></i>
+          </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+          <div class="stats-card">
+              <div>
+                  <div class="stat-label">Internships</div>
+                  <div class="stat-value">312</div>
+                  <div class="stat-change">+19% from last month</div>
+              </div>
+              <i class="bi bi-briefcase-fill stat-icon icon-internships"></i>
+          </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+          <div class="stats-card">
+              <div>
+                  <div class="stat-label">Placements</div>
+                  <div class="stat-value">689</div>
+                  <div class="stat-change">+22% from last month</div>
+              </div>
+              <i class="bi bi-graph-up-arrow stat-icon icon-placements" style="font-size: 2.2rem;"></i>
+          </div>
+      </div>
+  </div>
+  <div class="row g-4">
+      <div class="col-lg-6">
+          <div class="activity-card">
+              <h2 class="activity-title">Recent Activity</h2>
+              <ul class="top-students-list">
+                  <li class="activity-item">
+                      <div class="activity-content">
+                          <div class="activity-type">Certificate</div>
+                          <div class="activity-detail">AWS Cloud Certificate awarded to <span class="top-student1"></span></div>
+                      </div>
+                      <span class="activity-time">2 hours ago</span>
+                  </li>
+                  <li class="activity-item">
+                      <div class="activity-content">
+                          <div class="activity-type">Project</div>
+                          <div class="activity-detail">New project 'E-Commerce Platform' submitted by <span class="top-student2"></span></div>
+                      </div>
+                      <span class="activity-time">5 hours ago</span>
+                  </li>
+                  <li class="activity-item">
+                      <div class="activity-content">
+                          <div class="activity-type">Placement</div>
+                          <div class="activity-detail"><span class="top-student3"></span> accepted offer from Google</div>
+                      </div>
+                      <span class="activity-time">1 day ago</span>
+                  </li>
+                  <li class="activity-item">
+                      <div class="activity-content">
+                          <div class="activity-type">Notice</div>
+                          <div class="activity-detail">New notice posted: Semester Examination Schedule</div>
+                      </div>
+                      <span class="activity-time">2 days ago</span>
+                  </li>
+              </ul>
+          </div>
+      </div>
+      <div class="col-lg-6">
+          <div class="activity-card">
+              <h2 class="activity-title">Top Students</h2>
+              <ul class="top-students-list" id="topStudentsList"></ul>
+          </div>
+      </div>
+  </div>
+  <!-- Full Student-style Leaderboard (points-based ranking) -->
+  <div class="row leaderboard-section">
+      <div class="col-12">
+          <div class="leaderboard-container">
+              <div class="leaderboard-title">
+                  <i class="bi bi-trophy-fill"></i> Leaderboard
+              </div>
+              <table class="leaderboard-table">
+                  <thead>
+                      <tr>
+                          <th style="width: 8%;">Rank</th>
+                          <th style="width: 24%;">Student Name</th>
+                          <th style="width: 11%;">Certifications</th>
+                          <th style="width: 11%;">Quizzes</th>
+                          <th style="width: 11%;">Projects</th>
+                          <th style="width: 15%;">Total Points</th>
+                          <th style="width: 11%;">Achievement</th>
+                      </tr>
+                  </thead>
+                  <tbody id="leaderboardBody"></tbody>
+              </table>
+          </div>
+      </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const STORAGE_KEY = "persistent_leaderboard_students_v2";
+function getStudents() {
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch {}
+  if (!Array.isArray(arr) || arr.length === 0) arr=[];
+  arr.sort((a,b)=>b.points-a.points);
+  return arr;
+}
+function renderAnalyticsLeaderboard() {
+  let students = getStudents();
+  // Leaderboard Table
+  const tbody = document.getElementById("leaderboardBody");
+  tbody.innerHTML = "";
+  students.forEach((student, idx) => {
+    let tr = document.createElement('tr');
+    if(idx==0) tr.className="rank-1-row";
+    else if(idx==1) tr.className="rank-2-row";
+    else if(idx==2) tr.className="rank-3-row";
+    else tr.className="rank-row";
+    let ach = "";
+    if(idx==0) ach = '<span class="achievement-badge badge-champion"><i class="bi bi-star-fill"></i>Champion</span>';
+    else if(idx==1) ach = '<span class="achievement-badge badge-runnerup"><i class="bi bi-award-fill"></i>Runner Up</span>';
+    else if(idx==2) ach = '<span class="achievement-badge badge-thirdplace"><i class="bi bi-patch-check-fill"></i>Third Place</span>';
+    tr.innerHTML =
+      `<td class="rank-number">#${idx+1}</td>
+      <td>${student.name}</td>
+      <td>${student.certs}</td>
+      <td>${student.quizzes}</td>
+      <td>${student.projects}</td>
+      <td class="points-col">${student.points} pts</td>
+      <td>${ach}</td>`;
+    tbody.appendChild(tr);
+  });
+  // "Top Students" right card
+  const topList = document.getElementById("topStudentsList");
+  topList.innerHTML = "";
+  // Show top 3 in card
+  students.slice(0,3).forEach((s, idx)=>{
+    let badge = "";
+    if(idx==0) badge = 'rank-1-badge';
+    else if(idx==1) badge = 'rank-2-badge';
+    else badge = 'rank-3-badge';
+    let certText = (s.certs==1?' certificate':" certificates");
+    topList.innerHTML += `
+      <li class="student-rank-item">
+        <div class="rank-badge ${badge}">#${idx+1}</div>
+        <div class="student-details">
+          <div class="student-name">${s.name}</div>
+          <div class="student-certs">${s.certs}${certText}</div>
+        </div>
+        <span class="student-points" style="color:${idx==0?'#38e4a9':(idx==1?'#8c52ff':'#35b3ee')};">${s.points} pts</span>
+      </li>
+    `;
+  });
+  // Top student names in left activity
+  let st1 = document.querySelectorAll('.top-student1'), st2 = document.querySelectorAll('.top-student2'), st3 = document.querySelectorAll('.top-student3');
+  st1.forEach(span=>span.textContent = students.length>0?students[0].name:"...");
+  st2.forEach(span=>span.textContent = students.length>1?students[1].name:"...");
+  st3.forEach(span=>span.textContent = students.length>2?students[2].name:"...");
+}
+window.addEventListener('DOMContentLoaded', renderAnalyticsLeaderboard);
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Internships</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --student-dark-bg: #121217;
+            --student-card-bg: #1c1c24;
+            --student-header-bg: #1c1c24;
+            --student-primary: #38e4a9;
+            --student-secondary: #8c52ff;
+            --student-danger: #ff5757;     
+            --student-info: #35b3ee;
+            --student-text: #e0e0e0;
+            --student-subtext: #a0a0a0;
+            --student-border: rgba(255, 255, 255, 0.08);
+            --student-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);    
+            --google-color: #4285F4;
+            --microsoft-color: #F25022;
+            --amazon-color: #FF9900;
+            --meta-color: #3B5998;
+        }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--student-dark-bg); color: var(--student-text);}
+        .container-fluid { padding: 30px 40px;}
+        .portal-header { background-color: var(--student-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--student-border);}
+        .portal-header .logo-icon { font-size: 1.5rem; color: var(--student-primary);}
+        .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--student-text);}
+        .portal-header .portal-subtext { color: var(--student-subtext); font-size: 0.8rem; margin-left: 10px;}
+        .user-profile { font-weight: 600; color: var(--student-text);}
+        .user-avatar { width: 35px; height: 35px; background-color: var(--student-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--student-primary);}
+        .secondary-nav { background-color: var(--student-card-bg); padding: 0 40px; border-bottom: 1px solid var(--student-border);}
+        .nav-item-link { color: var(--student-subtext); font-weight: 500; padding: 15px 20px; transition: color 0.2s, background-color 0.2s; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+        .nav-item-link:hover { color: var(--student-text);}
+        .nav-item-link.active-tab { color: var(--student-primary); border-bottom: 3px solid var(--student-primary); background-color: var(--student-dark-bg);}
+        .internship-board-header { padding: 30px 0 20px; margin-bottom: 20px;}
+        .internship-board-header h1 { font-size: 1.8rem; font-weight: 600; color: var(--student-text);}
+        .internship-board-header p { color: var(--student-subtext); font-size: 1rem;}
+        .internship-card { background-color: var(--student-card-bg); border: 1px solid var(--student-border); border-radius: 8px; padding: 25px; height: 100%; display: flex; flex-direction: column; position: relative;}
+        .margin-btm{margin-bottom:25px !important;}
+        .job-icon { font-size: 2rem; color: var(--student-primary); margin-bottom: 15px;}
+        .job-title { font-weight: 700; font-size: 1.5rem; line-height: 1.3; margin-bottom: 5px; color: var(--student-text);}
+        .job-company { font-size: 1.1rem; font-weight: 500; margin-bottom: 15px;}
+        .company-google { color: var(--google-color);}
+        .company-microsoft { color: var(--microsoft-color);}
+        .company-amazon { color: var(--amazon-color);}
+        .company-meta { color: var(--meta-color);}
+        .job-description { color: var(--student-subtext); font-size: 0.9rem; line-height: 1.5; flex-grow: 1; margin-bottom: 20px;}
+        .job-status { position: absolute; top: 25px; right: 25px; font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; white-space: nowrap;}
+        .status-fulltime { background-color: var(--student-primary); color: var(--student-dark-bg);}
+        .status-remote { background-color: var(--student-info); color: white;}
+        .status-parttime { background-color: var(--student-secondary); color: white;}
+        .job-meta-item { display: flex; align-items: center; color: var(--student-subtext); font-size: 0.85rem; margin-bottom: 8px;}
+        .job-meta-item i { margin-right: 8px; font-size: 1rem;}
+        .job-meta-item .bi-geo-alt-fill { color: #f5c71a;}
+        .job-meta-item .bi-clock-fill { color: var(--student-info);}
+        .btn-apply { width: 100%; background-color: var(--student-primary); color: var(--student-dark-bg); font-weight: 700; padding: 12px; border-radius: 6px; margin-top: 10px; text-decoration: none; text-align: center; transition: background-color 0.2s;}
+        .btn-apply:hover {background-color: #2fb885; color: var(--student-dark-bg);}
+        btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+        .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="portal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-a-circle-fill logo-icon me-2"></i>
+            <span class="portal-name">Institute Nexus</span>
+            <span class="portal-subtext">Student Portal</span>
+        </div>
+        <div class="user-profile d-flex align-items-center">
+            <span class="me-3">Parth Sharma</span>
+            <div class="user-avatar"></div>
+            <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+    <div class="secondary-nav">
+        <div class="d-flex">
+            <a href="/student.html" class="nav-item-link">Notices</a>
+            <a href="/attendence_stud.html" class="nav-item-link" id="attendenceTab">Attendence</a>
+            <a href="/certi.html" class="nav-item-link">Certifications</a>
+            <a href="/projects_stud.html" class="nav-item-link">Project</a>
+            <a href="#" class="nav-item-link active-tab">Internship</a>
+            <a href="/quiz.html" class="nav-item-link">Quiz</a>
+            <a href="/placement_stud.html" class="nav-item-link">Placements</a>
+            <a href="/leaderboard_stud.html" class="nav-item-link">Leaderboard</a>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="row internship-board-header">
+            <div class="col-12">
+                <h1>Internships</h1>
+                <p>Explore internship opportunities from top companies</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-6 col-md-12">
+                <div class="internship-card">
+                    <div class="job-icon"><i class="bi bi-laptop"></i></div>
+                    <span class="job-status status-fulltime">Full-Time</span>
+                    <h3 class="job-title">Software Engineering Intern</h3>
+                    <p class="job-company company-google">Google</p>
+                    <p class="job-description">Work on cutting-edge projects with experienced engineers. Focus on backend development and cloud services.</p>
+                    <div class="mt-auto">
+                        <div class="job-meta-item"><i class="bi bi-geo-alt-fill"></i> Mountain View, CA</div>
+                        <div class="job-meta-item margin-btm"><i class="bi bi-clock-fill"></i> 3 months + Deadline: October 15, 2025</div>
+                        <a href="https://forms.gle/HzQqhtgLMW1dZpXs8" target="_blank" rel="noopener" class="btn-apply">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="internship-card">
+                    <div class="job-icon"><i class="bi bi-database-fill-lock"></i></div>
+                    <span class="job-status status-remote">Remote</span>
+                    <h3 class="job-title">Data Science Intern</h3>
+                    <p class="job-company company-microsoft">Microsoft</p>
+                    <p class="job-description">Analyze large datasets and build machine learning models for Azure services.</p>
+                    <div class="mt-auto">
+                        <div class="job-meta-item"><i class="bi bi-geo-alt-fill"></i> Remote</div>
+                        <div class="job-meta-item margin-btm"><i class="bi bi-clock-fill"></i> 6 months + Deadline: October 20, 2025</div>
+                        <a href="https://forms.gle/t7rYcgAFsBydZpRi8" target="_blank" rel="noopener" class="btn-apply">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="internship-card">
+                    <div class="job-icon"><i class="bi bi-browser-chrome"></i></div>
+                    <span class="job-status status-fulltime">Full-Time</span>
+                    <h3 class="job-title">Frontend Developer Intern</h3>
+                    <p class="job-company company-amazon">Amazon</p>
+                    <p class="job-description">Build and optimize user interfaces for e-commerce platforms using React and modern web technologies.</p>
+                    <div class="mt-auto">
+                        <div class="job-meta-item"><i class="bi bi-geo-alt-fill"></i> Seattle, WA</div>
+                        <div class="job-meta-item margin-btm"><i class="bi bi-clock-fill"></i> 3 months</div>
+                        <a href="https://forms.gle/bB2S7eboLKMqzTTN8" target="_blank" rel="noopener" class="btn-apply">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="internship-card">
+                    <div class="job-icon"><i class="bi bi-phone"></i></div>
+                    <span class="job-status status-parttime">Part-Time</span>
+                    <h3 class="job-title">Mobile Development Intern</h3>
+                    <p class="job-company company-meta">Meta</p>
+                    <p class="job-description">Develop features for mobile applications using React Native and work on performance optimization.</p>
+                    <div class="mt-auto">
+                        <div class="job-meta-item"><i class="bi bi-geo-alt-fill"></i> Menlo Park, CA</div>
+                        <div class="job-meta-item margin-btm"><i class="bi bi-clock-fill"></i> 6 months</div>
+                        <a href="https://forms.gle/H8cwzKnxSSVBoPAN6" target="_blank" rel="noopener" class="btn-apply">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

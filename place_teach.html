@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal - View Placements</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teacher-dark-bg: #121217;
+      --teacher-card-bg: #1c1c24;
+      --teacher-primary: #38e4a9;
+      --teacher-secondary: #8c52ff;
+      --teacher-danger: #ff5757;
+      --teacher-info: #35b3ee;
+      --teacher-text: #e0e0e0;
+      --teacher-subtext: #a0a0a0;
+      --teacher-border: rgba(255, 255, 255, 0.08);
+      --teacher-salary: #f5c71a;
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--teacher-dark-bg); color: var(--teacher-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--teacher-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--teacher-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--teacher-text);}
+    .portal-header .portal-subtext { color: var(--teacher-subtext); font-size: .8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--teacher-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--teacher-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--teacher-primary);}
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .secondary-nav { background-color: var(--teacher-card-bg); padding: 0 40px; border-bottom: 1px solid var(--teacher-border); margin-bottom: 30px;}
+    .nav-item-link { color: var(--teacher-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link.active-tab { color: var(--teacher-primary); border-bottom: 3px solid var(--teacher-primary); background-color: var(--teacher-dark-bg);}
+    .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid var(--teacher-border);}
+    .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+    .section-title { font-size: 1.35rem; color: var(--teacher-info); font-weight:700; margin:36px 0 19px 0;}
+    .placement-card { background-color: var(--teacher-card-bg); border: 1px solid var(--teacher-border); border-radius: 8px; padding: 25px; position: relative; min-height:170px; margin-bottom:23px;}
+    .placement-tag-group { position: absolute; top: 20px; left: 20px; display: flex; gap: 8px;}
+    .placement-tag { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;}
+    .tag-open { background-color: var(--teacher-primary); color: var(--teacher-dark-bg);}
+    .tag-on-campus { background-color: var(--teacher-info); color: white;}
+    .tag-off-campus { background-color: var(--teacher-secondary); color: white;}
+    .tag-closed { background-color: var(--teacher-danger); color: white;}
+    .job-title { font-weight: 700; font-size: 1.24rem; margin-top: 40px; margin-bottom: 6px;}
+    .job-company { font-size: 1.08rem; font-weight: 500; color: var(--teacher-primary); margin-bottom: 7px;}
+    .job-description { color: var(--teacher-subtext); font-size: 0.97rem; margin-bottom: 11px;}
+    .req-tag { font-size: 0.75rem; font-weight: 500; padding: 5px 10px; border-radius: 4px; margin-right: 7px; background-color: var(--teacher-info); color: white; display: inline-block; margin-bottom: 4px;}
+    .placement-salary {margin-top:10px;font-size: 0.92rem;}
+    .placement-salary strong {color: var(--teacher-salary);}
+    .card-actions-ctn-view {position:absolute; top:21px; right:16px;}
+    .btn-view-detail {background:var(--teacher-info); color:#fff; font-weight:700; padding:7px 22px; border:none; border-radius:8px; font-size:.97rem;}
+    .btn-view-detail:hover {background:var(--teacher-primary); color:#101217;}
+    .modal-content { background-color: var(--teacher-card-bg); color: var(--teacher-text); border: 1px solid var(--teacher-border); border-radius: 8px;}
+    .modal-header { border-bottom: 1px solid var(--teacher-border); }
+    .modal-title { font-size: 1.3rem; font-weight: 600; }
+    .modal-detail-label {color:var(--teacher-subtext);font-weight:700;}
+    .modal-detail-text {color:var(--teacher-text);}
+    .modal-row {margin-bottom:13px;}
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .round-tag {font-size: .78rem;background:#333;border-radius:3px;padding:2px 8px;color:var(--teacher-primary);margin-right:8px;}
+    .modal-link {color:var(--teacher-primary);text-decoration:underline;}
+    @media (max-width:800px){ .container-fluid{padding:13px;}}
+    @media (max-width:540px){ .placement-card,.modal-content{padding:10px;} }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <span class="portal-name" style="color: var(--teacher-text);">Institute Nexus</span>
+      <span class="portal-subtext" style="color: var(--teacher-subtext); margin-left: 10px;">Teacher Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Prof. Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/notice_teach.html" class="nav-item-link">Notices</a>
+      <a href="/attendence_teach.html" class="nav-item-link">Attendance</a>
+      <a href="/certi_teacher.html" class="nav-item-link">Certificates</a>
+      <a href="/project_teach.html" class="nav-item-link">Projects</a>
+      <a href="/internship_teach.html" class="nav-item-link">Internships</a>
+      <a href="/place_teach.html" class="nav-item-link active-tab">Placements</a>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="page-header-action">
+      <h1>Placement Drives (Info Only)</h1>
+      <span style="font-size:1.05rem;color:var(--teacher-subtext);font-weight:500;">Drive details posted by the Placement Cell. This is a view-only page for faculty.</span>
+    </div>
+    <div class="section-title">Upcoming & Recent Placement Drives</div>
+    <div class="row g-4" id="placementList"></div>
+  </div>
+  <!-- Details Modal -->
+  <div class="modal fade" id="placementDetailModal" tabindex="-1" aria-labelledby="placementDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="placementDetailModalLabel">Drive Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="placementDetailBody"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Example drives with full details
+    const drives = [
+      {
+        title:"Software Development Engineer",
+        company:"Tech Giants Inc.",
+        companyLink:"https://www.techgiants.com/careers",
+        tags:["open","on-campus"],
+        description:"Looking for talented engineers proficient in data structures and algorithms.",
+        requirements:["B.Tech/M.Tech","7.5+ CGPA", "No backlogs"],
+        ctc:"₹18-22 LPA",
+        deadline:"2025-10-10",
+        process:["Online Test","Technical Interview (2 Rounds)","Managerial Interview","HR Round"],
+        degree:"B.Tech/M.Tech in CS/IT only",
+        minCGPA:"7.5",
+        branches:"CS/IT/SE only",
+        skills:["C++","Java","Python","DS/Algo"],
+        rounds: 4,
+        apply:"https://www.techgiants.com/careers/apply",
+        recruiter:"recruit-hiring@techgiants.com",
+        addl:"Free food coupons for shortlisted | Best Interviewer Award | PPOs for top performers"
+      },
+      {
+        title:"DevOps Engineer",
+        company:"CloudTech Solutions",
+        companyLink:"https://cloudtech.com/jobs",
+        tags:["closed","on-campus"],
+        description:"Build and maintain CI/CD pipelines and cloud infrastructure for enterprise applications.",
+        requirements:["AWS","Kubernetes","B.Tech only"],
+        ctc:"₹15-18 LPA",
+        deadline:"(Closed)",
+        process:["Coding Test","System Design Interview","Cloud Skills Interview"],
+        degree:"B.Tech in any branch",
+        minCGPA:"7.2",
+        branches:"All",
+        skills:["AWS","Kubernetes","Linux","CI/CD"],
+        rounds: 3,
+        apply:"https://cloudtech.com/jobs",
+        recruiter:"devops.hire@cloudtech.com",
+        addl:"Opportunity for cloud certification & post-offer upskilling"
+      },
+      {
+        title:"Frontend Developer",
+        company:"Acme Web Ltd.",
+        companyLink:"https://acmeweb.com/campus",
+        tags:["open","off-campus"],
+        description:"Develop responsive web UIs, collaborate with designers and backend teams.",
+        requirements:["B.Tech/BCA","HTML/CSS/JS","Portfolio"],
+        ctc:"₹12-16 LPA",
+        deadline:"2025-10-18",
+        process:["Online Challenge","Portfolio Review","Interview"],
+        degree:"B.Tech/BCA, all years",
+        minCGPA:"7.0",
+        branches:"All (with proven web skills)",
+        skills:["HTML5","CSS3","JavaScript","React"],
+        rounds: 3,
+        apply:"https://acmeweb.com/campus/apply",
+        recruiter:"hr@acmeweb.com",
+        addl:"Mentored by Google alumni | Flexible location | Paid hackathons"
+      }
+    ];
+
+    function renderPlacements() {
+      const list = document.getElementById("placementList");
+      list.innerHTML = "";
+      drives.forEach((d, idx)=>{
+        let tagHtml = d.tags.map(tag=>`
+          <span class="placement-tag tag-${tag.replace(/ /g,'-')}">${tag}</span>
+        `).join('');
+        let reqHtml = (d.requirements||[]).map(r=>`<span class="req-tag">${r}</span>`).join('');
+        list.innerHTML += `<div class="col-lg-6 col-md-12">
+          <div class="placement-card">
+            <div class="placement-tag-group">${tagHtml}</div>
+            <div class="card-actions-ctn-view">
+              <button class="btn-view-detail" onclick="viewPlacementDetail(${idx})"><i class="bi bi-eye-fill"></i> View Details</button>
+            </div>
+            <h3 class="job-title">${d.title}</h3>
+            <p class="job-company">${d.company}</p>
+            <p class="job-description">${d.description}</p>
+            <div class="mb-3">${reqHtml}</div>
+            <div class="placement-salary"><strong>${d.ctc}</strong> | ${d.deadline}</div>
+          </div>
+        </div>`;
+      });
+    }
+
+    window.viewPlacementDetail = function(idx){
+      let d = drives[idx];
+      let skillList = (d.skills||[]).map(s=>`<span class="badge bg-secondary ms-1 mb-1">${s}</span>`).join(' ');
+      let process = (d.process||[]).map((p,i)=>`<span class="round-tag">${i+1}. ${p}</span>`).join(' ');
+      let reqHtml = (d.requirements||[]).map(r=>`<span class="badge bg-info text-dark ms-1 mb-1">${r}</span>`).join(' ');
+      document.getElementById("placementDetailBody").innerHTML = `
+        <div class="modal-row"><span class="modal-detail-label">Company:</span> <span class="modal-detail-text"><a href="${d.companyLink}" class="modal-link" target="_blank">${d.company}</a></span></div>
+        <div class="modal-row"><span class="modal-detail-label">Job Title:</span> <span class="modal-detail-text">${d.title}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Description:</span> <span class="modal-detail-text">${d.description}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Salary Package:</span> <span class="modal-detail-text"><strong>${d.ctc}</strong></span></div>
+        <div class="modal-row"><span class="modal-detail-label">Requirement Tags:</span> <span class="modal-detail-text">${reqHtml}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Required Degree:</span> <span class="modal-detail-text">${d.degree||"-"}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">CGPA Cutoff:</span> <span class="modal-detail-text">${d.minCGPA||"-"}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Branches Eligible:</span> <span class="modal-detail-text">${d.branches||"-"}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Skills / Tech:</span> <span class="modal-detail-text">${skillList}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Hiring Process:</span> <span class="modal-detail-text">${process}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Rounds:</span> <span class="modal-detail-text">${d.rounds}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Last Date:</span> <span class="modal-detail-text">${d.deadline}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Apply via:</span> <span class="modal-detail-text"><a href="${d.apply}" class="modal-link" target="_blank">Company Portal</a></span></div>
+        <div class="modal-row"><span class="modal-detail-label">Recruiter Email:</span> <span class="modal-detail-text">${d.recruiter||"-"}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Extras:</span> <span class="modal-detail-text">${d.addl||"-"}</span></div>
+      `;
+      new bootstrap.Modal(document.getElementById('placementDetailModal')).show();
+    };
+    renderPlacements();
+  </script>
+</body>
+</html>

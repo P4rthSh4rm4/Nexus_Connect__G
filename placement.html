@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dept. Head Portal - Leaderboard & Student Profiles</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dept-dark-bg: #121217;
+      --dept-card-bg: #1c1c24;
+      --dept-primary: #38e4a9;
+      --dept-secondary: #8c52ff;
+      --dept-danger: #ff5757;
+      --dept-info: #35b3ee;
+      --dept-text: #e0e0e0;
+      --dept-subtext: #a0a0a0;
+      --dept-border: rgba(255,255,255,0.08);
+      --rank-1-bg: rgba(56, 228, 169, 0.15);
+      --rank-2-bg: rgba(140, 82, 255, 0.15);
+      --rank-3-bg: rgba(53, 179, 238, 0.15);
+      --rank-other-bg: #191922;
+    }
+    html, body { height: 100%; }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--dept-dark-bg); color: var(--dept-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--dept-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--dept-border);}
+    .secondary-nav { background-color: var(--dept-card-bg); padding: 0 40px; border-bottom: 1px solid var(--dept-border); margin-bottom: 40px; }
+    .nav-item-link { color: var(--dept-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px; }
+    .nav-item-link.active-tab { color: var(--dept-primary); border-bottom: 3px solid var(--dept-primary); background-color: var(--dept-dark-bg);}
+    .leaderboard-container { background-color: var(--dept-card-bg); border-radius: 8px; border: 1px solid var(--dept-border); padding: 30px; margin-top: 40px;}
+    .leaderboard-header { font-size: 1.5rem; font-weight: 600;}
+    .leaderboard-table-wrapper { overflow-x: auto; }
+    .leaderboard-table { width: 100%; border-collapse: separate; border-spacing: 0 5px;}
+    .leaderboard-table th { color: var(--dept-subtext); font-weight: 500; font-size: 0.9rem; padding: 10px 15px; border-bottom: 1px solid var(--dept-border); text-align: left;}
+    .leaderboard-table tr { transition: background .14s; }
+    .leaderboard-table td { padding: 12px 15px; font-size: 0.95rem; vertical-align: middle;}
+    .rank-1-row {background-color: var(--rank-1-bg);font-weight:600;}
+    .rank-2-row {background-color: var(--rank-2-bg);font-weight:600;}
+    .rank-3-row {background-color: var(--rank-3-bg);font-weight:600;}
+    .rank-other-row {background: var(--rank-other-bg);}
+    .leaderboard-table tr:hover { background-color: #242835; }
+    .rank-number {font-weight:700;}
+    .rank-1-row .rank-number { color: var(--dept-primary);}
+    .rank-2-row .rank-number { color: var(--dept-secondary);}
+    .rank-3-row .rank-number { color: var(--dept-info);}
+    .points-col {font-weight:700; color: var(--dept-primary);}
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .achievement-badge { font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; display: inline-flex; align-items: center;}
+    .badge-champion { background-color: var(--dept-primary); color: var(--dept-dark-bg);}
+    .badge-runnerup { background-color: var(--dept-secondary); color: white;}
+    .badge-thirdplace { background-color: var(--dept-info); color: white;}
+    .action-btns button {background: none; border: none; color: var(--dept-subtext); font-size: 1.1rem; margin-left:10px; padding: 0; transition: color 0.2s;}
+    .action-btns .btn-contact{color: var(--dept-info);}
+    .action-btns .btn-profile{color: var(--dept-secondary);}
+    .action-btns .btn-profile:hover {color: var(--dept-primary);}
+    .action-btns .btn-contact:hover{color: var(--dept-primary);}
+    .btn-transcript {background: var(--dept-info); color:#fff; border:none; border-radius:6px; margin-top:6px; padding:5px 16px;}
+    .btn-transcript:hover {background: var(--dept-primary);}
+    /* Modal Styles */
+    .modal-content { background: var(--dept-card-bg); border: 1.5px solid var(--dept-border);}
+    .student-details-modal .modal-header { border-bottom: 1px solid var(--dept-border);}
+    .student-details-modal .modal-title { color: var(--dept-primary);}
+    .profile-left {background:#181823;border-radius:13px 0 0 13px;min-height:90vh;max-height:90vh;box-shadow:0 0 13px #0001;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+    .profile-photo {width:140px;height:140px;border-radius:14px;border:2.5px solid var(--dept-primary);background:#202027;object-fit:cover;}
+    .profile-summary { color: var(--dept-subtext); margin-bottom: 18px; font-size:1.11rem;text-align:center;}
+    .profile-title {font-weight:600;font-size:1.14rem;}
+    .student-cert-block {background:#232337;border-radius:14px;padding:32px 2vw 28px 2vw;margin-bottom:35px;box-shadow:0 1px 13px #0002;display:flex;flex-direction:column;align-items:center;}
+    .student-cert-img {width:100%;max-width:650px;min-width:260px;margin-bottom:19px;background:white;border-radius:10px;border:1.8px solid #15151a;box-shadow:0 1px 11px #0005;}
+    .cert-title {font-size:1.19rem;font-weight:600;color:#fff;padding-bottom:5px;text-align:center;}
+    .cert-tags {margin-bottom:2px;}
+    .cert-tag {background:#2c2e41;padding:7px 19px;margin-right:8px;margin-bottom:6px;border-radius:8px;font-size:.96rem;color:#38e4a9;font-weight:500;display:inline-block;}
+    .student-proj-list { display:flex; flex-direction:column; gap:7px; margin-bottom:22px;}
+    .student-details-modal a { color: var(--dept-info);}
+    .student-details-modal a:hover { color: var(--dept-primary);}
+    @media (max-width:900px){
+      #studentProfileBody .row { flex-direction:column!important; display:block!important; }
+      .profile-left,.profile-right{width:100%!important;min-width:100%!important;max-width:100%!important;border-radius:13px 13px 0 0;min-height:unset!important;max-height:unset!important;}
+      .profile-right{border-radius:0 0 13px 13px;}
+    }
+    hr {background: var(--dept-border);}
+    @media (max-width:800px){ .container-fluid{padding: 12px;} }
+    .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+<div class="portal-header d-flex justify-content-between align-items-center">
+  <div class="d-flex align-items-center"><span class="portal-name">Institute Nexus</span><span class="portal-subtext">Dept. Head Portal</span></div>
+  <div class="user-profile d-flex align-items-center"><span class="me-3">Dr. Amit Kumar</span>
+  <div class="user-avatar" style="background-color: var(--dept-secondary);"></div>
+  <a href="index.html" class="btn-logout">
+      <i class="bi bi-box-arrow-right"></i> Logout
+  </a></div>
+</div>
+<div class="secondary-nav">
+  <div class="d-flex">
+    <a href="#" class="nav-item-link active-tab">Certificates</a>
+    <a href="/placement_notice.html" class="nav-item-link">Notices</a>
+    <a href="/placement_place.html" class="nav-item-link">Placements</a>
+    <a href="/placement_meet.html" class="nav-item-link">Meetings</a>
+    <a href="/placement_stude.html" class="nav-item-link">Students</a>
+  </div>
+</div>
+<div class="container-fluid">
+  <div class="d-flex flex-wrap gap-3 mb-4">
+    <button id="btnCsv" class="btn btn-info" style="min-width:170px;font-weight:500;display:flex;align-items:center;">
+        <i class="bi bi-file-earmark-arrow-down me-2"></i> Download CSV
+    </button>
+    <button id="btnEmail" class="btn btn-secondary" style="min-width:170px;font-weight:500;display:flex;align-items:center;">
+        <i class="bi bi-envelope-check me-2"></i> Send Group Email
+    </button>
+    <button id="btnAnalytics" class="btn btn-primary" style="min-width:170px;font-weight:500;display:flex;align-items:center;">
+        <i class="bi bi-bar-chart-steps me-2"></i> View Analytics
+    </button>
+    <button class="btn btn-success" style="min-width:170px;font-weight:500;display:flex;align-items:center;" onclick="window.print()">
+        <i class="bi bi-printer me-2"></i> Print Page
+    </button>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div style="background:#191922;border-radius:10px;padding:28px 22px;min-height:100px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 7px #0002;">
+            <div style="color:#bbb;font-size:1.03rem;font-weight:500;">Total Certificates</div>
+            <div id="certCount" style="color:#8c52ff;font-size:2.3rem;font-weight:800;">0</div>
+            <i class="bi bi-award-fill" style="font-size:2.5rem;color:#8c52ff;opacity:.9;"></i>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div style="background:#191922;border-radius:10px;padding:28px 22px;min-height:100px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 7px #0002;">
+            <div style="color:#bbb;font-size:1.03rem;font-weight:500;">Total Points Granted</div>
+            <div id="pointsCount" style="color:#38e4a9;font-size:2.3rem;font-weight:800;">0</div>
+            <i class="bi bi-trophy-fill" style="font-size:2.5rem;color:#38e4a9;opacity:.9;"></i>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div style="background:#191922;border-radius:10px;padding:28px 22px;min-height:100px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 7px #0002;">
+            <div style="color:#bbb;font-size:1.03rem;font-weight:500;">Active Students</div>
+            <div id="studentCount" style="color:#38e4a9;font-size:2.3rem;font-weight:800;">0</div>
+            <i class="bi bi-people-fill" style="font-size:2.5rem;color:#38e4a9;opacity:.9;"></i>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div style="background:#191922;border-radius:10px;padding:28px 22px;min-height:100px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 7px #0002;">
+            <div style="color:#bbb;font-size:1.03rem;font-weight:500;">Active Teachers</div>
+            <div id="teacherCount" style="color:#35b3ee;font-size:2.3rem;font-weight:800;">6</div>
+            <i class="bi bi-mortarboard-fill" style="font-size:2.5rem;color:#35b3ee;opacity:.8;"></i>
+        </div>
+    </div>
+  </div>
+  <div class="leaderboard-container">
+    <h2 class="leaderboard-header"><i class="bi bi-trophy-fill"></i> Student Leaderboard (View Only)</h2>
+    <div class="leaderboard-table-wrapper">
+      <table class="leaderboard-table" id="deptLeaderboard">
+        <thead>
+        <tr>
+          <th style="width:8%;">Rank</th>
+          <th style="width:20%;">Student Name</th>
+          <th>Branch</th>
+          <th>Year</th>
+          <th style="width:12%;">Certifications</th>
+          <th style="width:12%;">Projects</th>
+          <th style="width:12%;">Points</th>
+          <th style="width:15%;">Achievement</th>
+          <th style="width:15%;">Actions</th>
+        </tr>
+        </thead>
+        <tbody id="deptLeaderboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="studentProfileModal" tabindex="-1" aria-labelledby="studentProfileModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" style="max-width:97vw;width:97vw;height:94vh;margin:2vh auto;">
+    <div class="modal-content student-details-modal" style="height:94vh;overflow:hidden;">
+      <div class="modal-header" style="border-bottom: 1px solid var(--dept-border);">
+        <h4 class="modal-title" id="studentProfileModalLabel">Student Profile</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="studentProfileBody" style="height:87vh;overflow:hidden;padding:0;"></div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="contactStudentModal" tabindex="-1" aria-labelledby="contactStudentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="contactStudentModalLabel">Contact Student</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <p>Click below to draft an email to <strong id="contactName"></strong>.</p>
+      <p>Email: <strong id="contactEmail" style="color: var(--dept-primary);"></strong></p>
+      <a id="emailLink" href="#" class="btn btn-primary" target="_blank" style="background-color: var(--dept-info); border-color: var(--dept-info);"><i class="bi bi-envelope-fill me-2"></i> Open Email Client</a>
+    </div>
+  </div></div>
+</div>
+<div class="modal fade" id="analyticsModal" tabindex="-1" aria-labelledby="analyticsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="background:#1c1c24;">
+    <div class="modal-header" style="border-bottom: 1px solid var(--dept-border);">
+      <h5 class="modal-title" id="analyticsModalLabel">Department Analytics</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div style="padding-bottom:10px; font-weight:600;">Student Achievements Distribution</div>
+      <img src="https://quickchart.io/chart?c={type:'bar',data:{labels:['Kavya','Priya','Rahul','Ananya','Rohan','Vikram'],datasets:[{label:'Points',data:[920,850,720,680,620,560],backgroundColor:['#ffd700','#9fa0a0','#cd7f32','#38e4a9','#8c52ff','#35b3ee']}]}," style="max-width:100%;border-radius:8px;">
+      <div class="mt-3" style="color:#e0e0e0;"><b>Summary:</b> Top performer: Kavya Reddy; Most certificates: Kavya (6). Avg points: 725 pts.</div>
+    </div>
+  </div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function randomTags(idx) {
+  const tags = [
+    ["Winner","AI Project"], ["Participation","Hackathon"],
+    ["Top 10%","Online Bootcamp"],["Coursework"],["Finalist","Robotics"],["Cloud","ML","Hackathon"]
+  ];
+  return tags[idx % tags.length];
+}
+function getFakeName(idx) {
+   const firstNames = ["Aarav", "Vivaan", "Aditya", "Vihaan", "Arjun", "Sai", "Reyansh", "Ayaan", "Krishna", "Ishaan", "Shaurya", "Atharv", "Ved", "Kabir", "Aarush", "Dhruv", "Ritvik", "Arnav", "Ansh", "Rudra", "Aryan", "Divit"];
+   const lastNames = ["Sharma", "Patel", "Verma", "Jain", "Reddy", "Chopra", "Mirza", "Khanna", "Mehra", "Rao", "Kumar", "Singh", "Bajwa", "Sen", "Mishra", "Yadav"];
+   return firstNames[idx % firstNames.length] + " " + lastNames[idx % lastNames.length];
+}
+const students = [
+  {
+    rank: 1, name: "Kavya Reddy", branch: "CSE", year: "Final", certs: 6, projects: 4, points: 920, achievement: 'champion',
+    course: "B.Tech Computer Science Engineering", location: "Bangalore",
+    academic: 9.07, attendance: "92%", 
+    email: "kavya.r@inst.edu", profile: "/student_profile.html?kavya.r"
+  },
+  {
+    rank: 2, name: "Priya Sharma", branch: "IT", year: "Final", certs: 5, projects: 3, points: 850, achievement: 'runnerup',
+    course: "B.Tech Information Technology", location: "Delhi",
+    academic: 8.87, attendance: "96%", 
+    email: "priya.s@inst.edu", profile: "/student_profile.html?priya.s"
+  },
+  {
+    rank: 3, name: "Rahul Verma", branch: "ECE", year: "3rd", certs: 4, projects: 2, points: 720, achievement: 'third',
+    course: "B.Tech Electronics & Communication", location: "Chennai",
+    academic: 8.21, attendance: "89%", 
+    email: "rahul.v@inst.edu", profile: "/student_profile.html?rahul.v"
+  }
+];
+for(let idx=3; idx<104; idx++){
+    const numCerts = (idx%6)+1, numProjects = (idx%5)+1;
+    students.push({
+        rank: idx+1,
+        name: getFakeName(idx+1),
+        branch: ["CSE","ECE","EEE","IT","MECH","CIVIL"][idx%6],
+        year: ["Final","3rd","2nd","1st"][idx%4],
+        certs: numCerts,
+        projects: numProjects,
+        points: 700-idx*3,
+        achievement: "",
+        course: "B.Tech "+["Computer Science","ECE","EEE","IT","MECH","CIVIL"][idx%6],
+        location: ["Mumbai","Chennai","Delhi","Pune","Jaipur"][idx%5],
+        academic: (7.0 + (idx%31)*0.1).toFixed(2),
+        attendance: (76+(idx%16))+"%",
+        email:`student${idx+1}@inst.edu`,
+        profile:`/student_profile.html?student${idx+1}`
+    });
+}
+students.forEach(stu => {
+  stu.certificates = [];
+  for (let i = 0; i < stu.certs; i++) {
+    stu.certificates.push({
+      image: "image/certificate1.png",
+      title: `Certificate ${i+1} of ${stu.name}`,
+      tags: randomTags(i)
+    });
+  }
+  stu.projLinks = Array.from({length:stu.projects},(v,k)=>({name:`Project ${k+1}`,url:`https://github.com/sample/proj${stu.rank}_${k+1}`}));
+});
+function getAchievementBadge(type) {
+  if(type==="champion") return '<span class="achievement-badge badge-champion"><i class="bi bi-star-fill"></i>Champion</span>';
+  if(type==="runnerup") return '<span class="achievement-badge badge-runnerup"><i class="bi bi-award-fill"></i>Runner Up</span>';
+  if(type==="third") return '<span class="achievement-badge badge-thirdplace"><i class="bi bi-patch-check-fill"></i>Third Place</span>';
+  return "";
+}
+function renderLeaderboard() {
+  const tbody = document.getElementById('deptLeaderboardBody');
+  tbody.innerHTML = "";
+  students.forEach((s, idx) => {
+    let rowClass = idx==0?"rank-1-row":idx==1?"rank-2-row":idx==2?"rank-3-row":"rank-other-row";
+    tbody.innerHTML += `
+    <tr class="${rowClass}">
+      <td class="rank-number">#${idx+1}</td>
+      <td>${s.name}</td>
+      <td>${s.branch}</td>
+      <td>${s.year}</td>
+      <td>${s.certs}</td>
+      <td>${s.projects}</td>
+      <td class="points-col">${s.points}</td>
+      <td>${getAchievementBadge(s.achievement)}</td>
+      <td class="action-btns">
+        <button class="btn-contact" title="Contact Student" onclick="contactStudent('${s.name}', '${s.email}')"><i class="bi bi-envelope"></i></button>
+        <button class="btn-profile" title="View Profile" onclick="event.stopPropagation();showStudentProfile(${idx})"><i class="bi bi-person-circle"></i></button>
+        <button class="btn-transcript" title="Download Transcript" onclick="downloadTranscript('${s.name}')"><i class="bi bi-download"></i></button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById("certCount").textContent =
+      students.reduce((a,b)=>a+b.certs,0);
+  document.getElementById("pointsCount").textContent =
+      students.reduce((a,b)=>a+b.points,0);
+  document.getElementById("studentCount").textContent = students.length;
+  document.getElementById("teacherCount").textContent = 6;
+}
+function showStudentProfile(idx) {
+  const s = students[idx];
+  const left = `
+    <div class="profile-left d-flex flex-column align-items-center h-100 justify-content-center">
+      <img class="profile-photo mb-3" src="image/profile.png" alt="${s.name}">
+      <div class="profile-summary">
+        <h4 style="color:#38e4a9;font-weight:700;">${s.name}</h4>
+        <div>${s.email}</div>
+      </div>
+      <div style="margin-top:20px;text-align:center;">
+        <span class="profile-title">${s.year} Year</span><br>
+        <span style="font-size:1.04rem;">${s.course}</span><br>
+        <span style="font-size:1.01rem;">${s.branch} • ${s.location}</span>
+      </div>
+      <div style="margin-top:28px;font-size:1.07rem;text-align:left;">
+        <b>Academic Score:</b> ${s.academic} / 10<br>
+        <b>Attendance:</b> ${s.attendance}<br>
+        <b>Total Points:</b> ${s.points}<br>
+        <b>Certifications:</b> ${s.certs}<br>
+        <b>Projects:</b> ${s.projects}
+      </div>
+    </div>
+  `;
+  const rightCerts = s.certificates.map(c=>`
+    <div class="student-cert-block d-flex flex-column align-items-center mb-4 mx-auto" style="max-width:98%;">
+      <img class="student-cert-img mb-2" src="${c.image}" alt="${c.title}" style="object-fit:contain;">
+      <div class="cert-title">${c.title}</div>
+      <div class="cert-tags d-flex flex-wrap justify-content-center gap-2">
+        ${c.tags.map(t=>`<span class="cert-tag">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  const right = `
+    <div class="profile-right" style="max-height:90vh;overflow-y:auto;">
+      <h5 class="mb-4" style="color:#38e4a9;">Certificates Gallery</h5>
+      ${rightCerts}
+      <div class="mt-4" style="font-size:1.1rem;">
+        <b>Project Links:</b>
+        <div class="student-proj-list mt-2">${s.projLinks.map(p=>`<a href="${p.url}" target="_blank">${p.name}</a>`).join('<br>')}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('studentProfileBody').innerHTML =
+    `<div class="row g-0" style="height:90vh;">
+      <div class="col-12 col-md-5 col-lg-4 d-flex flex-column justify-content-center" style="background:#181823;height:90vh;overflow:visible;border-radius:13px 0 0 13px;box-shadow:0 0 13px #0001;">${left}</div>
+      <div class="col-12 col-md-7 col-lg-8" style="background:#15151a;height:90vh;overflow-y:auto;border-radius:0 13px 13px 0;">${right}</div>
+    </div>`;
+  new bootstrap.Modal(document.getElementById('studentProfileModal')).show();
+}
+function contactStudent(name, email) {
+  document.getElementById('contactName').textContent = name;
+  document.getElementById('contactEmail').textContent = email;
+  document.getElementById('emailLink').href = `mailto:${email}?subject=Regarding Your Performance and Certificates`;
+  new bootstrap.Modal(document.getElementById('contactStudentModal')).show();
+}
+function downloadTranscript(name) {
+  let txt = `Transcript for ${name}\n(Certificates/points/projects/attendance etc...)\nSee dashboard for full details.`;
+  let blob = new Blob([txt],{type:"text/plain"});
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement("a"); a.href=url; a.download = name+"_transcript.txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function showAnalyticsModal() {
+    new bootstrap.Modal(document.getElementById('analyticsModal')).show();
+}
+document.addEventListener('DOMContentLoaded', () => {
+  renderLeaderboard();
+  document.getElementById('btnCsv').onclick = downloadLeaderboardCSV;
+  document.getElementById('btnEmail').onclick = sendGroupEmail;
+  document.getElementById('btnAnalytics').onclick = showAnalyticsModal;
+});
+function downloadLeaderboardCSV() {
+  let csv = "Rank,Name,Branch,Year,Certifications,Projects,Points,Email\n";
+  students.forEach(s => { csv += `${s.rank},"${s.name}",${s.branch},${s.year},${s.certs},${s.projects},${s.points},"${s.email}"\n`; });
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "dept_leaderboard.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function sendGroupEmail() {
+  const emails = students.map(s=>s.email).join(",");
+  window.open("mailto:?bcc="+encodeURIComponent(emails)+"&subject=Congratulations on your achievements!&body=Dear students, Congratulations on your leaderboard performance in certificates and points! Keep shining.",'_blank');
+}
+</script>
+</body>
+</html>

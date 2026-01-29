@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Manage Internships</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --admin-dark-bg: #121217;
+            --admin-card-bg: #1c1c24;
+            --admin-primary: #38e4a9;
+            --admin-secondary: #8c52ff;
+            --admin-danger: #ff5757;
+            --admin-info: #35b3ee;
+            --admin-text: #e0e0e0;
+            --admin-subtext: #a0a0a0;
+            --admin-border: rgba(255, 255, 255, 0.08);
+            --google-color: #4285F4;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--admin-dark-bg);
+            color: var(--admin-text);
+        }
+        .container-fluid {
+            padding: 30px 40px;
+        }
+        .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border);}
+        .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 30px; }
+        .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px; }
+        .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg);}
+        .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+        .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+        .internship-card { background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 25px; height: 100%; position: relative; display: flex; flex-direction: column; }
+        .internship-status-tag { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; position: absolute; top: 20px; left: 20px;}
+        .tag-fulltime { background-color: var(--admin-primary); color: var(--admin-dark-bg);}
+        .tag-parttime { background-color: var(--admin-secondary); color: white;}
+        .tag-remote { background-color: var(--admin-info); color: white;}
+        .internship-title { font-weight: 700; font-size: 1.25rem; line-height: 1.3; margin-top: 40px; margin-bottom: 2px;}
+        .internship-company { font-size: 1.09rem; font-weight: 600; margin-bottom: 10px;}
+        .company-google { color: var(--google-color);}
+        .company-microsoft { color: #F25022;}
+        .company-amazon { color: #ff9900;}
+        .company-meta { color: #1877F3;}
+        .company-tcs { color: #3949ab;}
+        .internship-description { color: var(--admin-subtext); font-size: 0.97rem; margin-bottom: 15px;}
+        .internship-footer { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--admin-border); font-size: 0.94rem; color: var(--admin-text);}
+        .internship-footer span { color: var(--admin-subtext);}
+        .btn-view-details { background: none; border: 1.7px solid var(--admin-info); color: var(--admin-info); font-weight: 600; border-radius: 5px; font-size: 1.01rem; padding: 6px 17px; margin-top: 12px; font-family:inherit;}
+        .btn-view-details:hover, .btn-view-details:focus {background: var(--admin-info); color: var(--admin-dark-bg);}
+        .modal-content { background-color: var(--admin-card-bg); color: var(--admin-text); border: 1px solid var(--admin-border); border-radius: 8px; }
+        .modal-detail-item strong { color: var(--admin-subtext); min-width: 100px; display:inline-block;}
+        a.apply-link { word-break: break-all; color: var(--admin-primary);}
+        .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    </style>
+</head>
+<body>
+<div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <span class="portal-name">Institute Nexus</span>
+        <span class="portal-subtext">Admin Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+        <span class="me-3">Admin User</span>
+        <div class="user-avatar" style="background-color: var(--admin-secondary);"></div>
+         <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+</div>
+<div class="secondary-nav">
+    <div class="d-flex">
+        <a href="/admin.html" class="nav-item-link">Analytics</a>
+        <a href="/admin_stud.html" class="nav-item-link">Students</a>
+        <a href="/admin_teach.html" class="nav-item-link">Teachers</a>
+        <a href="/admin_att.html" class="nav-item-link">Attendance</a>
+        <a href="/admin_cert.html" class="nav-item-link">Certificates</a>
+        <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+        <a href="/admin_proj.html" class="nav-item-link">Projects</a>
+        <a href="/admin_intern.html" class="nav-item-link active-tab">Internships</a>
+        <a href="/admin_place.html" class="nav-item-link">Placements</a>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="page-header-action">
+        <h1>Manage Internships</h1>
+    </div>
+    <div class="row g-4" id="internshipList"></div>
+</div>
+<div class="modal fade" id="internshipDetailsModal" tabindex="-1" aria-labelledby="internshipDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="internshipDetailsModalLabel">Internship Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="internshipDetailsBody">
+            <!-- Details go here -->
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const internships = [
+    {title:"Software Engineering Intern", type:"Full-Time", company:"Google", companyClass:"company-google", loc:"Mountain View, CA", dur:"3 months", deadline:"2025-10-15", desc:"Work on cutting-edge global projects with Google's experienced engineers. Collaborate in fast-paced, impact-driven teams and present your work to leadership.", link:"https://careers.google.com/jobs/results/123456-software-engineering-intern"},
+    {title:"Data Science Intern", type:"Remote", company:"Microsoft", companyClass:"company-microsoft", loc:"Remote", dur:"6 months", deadline:"2025-10-20", desc:"Leverage big data and machine learning for Azure Cloud apps. Publish insights and help product teams innovate.", link:"https://careers.microsoft.com/jobs/65432-data-science-intern"},
+    {title:"UX Design Intern", type:"Full-Time", company:"Amazon", companyClass:"company-amazon", loc:"Bangalore, India", dur:"2 months", deadline:"2025-11-01", desc:"Design e-commerce user journeys, partner with product managers, and deliver high-impact prototypes.", link:"https://www.amazon.jobs/en/jobs/78910-ux-design-intern"},
+    {title:"Mobile Developer Intern", type:"Part-Time", company:"Meta", companyClass:"company-meta", loc:"Remote", dur:"4 months", deadline:"2025-10-30", desc:"Help build next-gen mobile features for Instagram & WhatsApp. Must know React Native or Swift/Android.", link:"https://www.metacareers.com/jobs/13337-mobile-developer-intern"},
+    {title:"Backend Java Developer", type:"Full-Time", company:"TCS", companyClass:"company-tcs", loc:"Pune, India", dur:"6 months", deadline:"2025-11-05", desc:"Develop scalable backend APIs, learn enterprise Java practices, and cloud deployments.", link:"https://www.tcs.com/careers/jobs/54321-backend-java-intern"},
+    {title:"Machine Learning Intern", type:"Remote", company:"Google", companyClass:"company-google", loc:"Remote", dur:"3 months", deadline:"2025-12-01", desc:"Work with TensorFlow models for recommendation systems on cloud infrastructure. Github contributions a plus.", link:"https://careers.google.com/jobs/results/234198-ml-intern"},
+    {title:"Product Management Intern", type:"Full-Time", company:"Flipkart", companyClass:"", loc:"Bangalore, India", dur:"2 months", deadline:"2025-11-10", desc:"Assist in ideating new B2C features, competitor analysis, and rapid MVP validation.", link:"https://www.flipkartcareers.com/pm-intern-2025"},
+    {title:"Cybersecurity Intern", type:"Remote", company:"Cisco", companyClass:"", loc:"Remote", dur:"3 months", deadline:"2025-11-15", desc:"Perform network risk assessments, penetration testing, and help strengthen firewall protocols.", link:"https://jobs.cisco.com/jobs/Cybersecurity-Intern-2025"},
+    {title:"Front-End Web Developer", type:"Full-Time", company:"Zoho", companyClass:"", loc:"Chennai, India", dur:"4 months", deadline:"2025-12-03", desc:"Modern UI/UX, custom widgets; Angular/React preferred. Portfolio needed.", link:"https://www.zoho.com/careers/frontend-web-dev-intern"},
+    {title:"AI Research Intern", type:"Full-Time", company:"IBM", companyClass:"", loc:"New York, USA", dur:"3 months", deadline:"2025-11-08", desc:"Experiment with NLP and cognitive AI at IBM Research. Present findings at global symposium.", link:"https://www.ibm.com/careers/jobs/ai-intern"},
+    {title:"Cloud DevOps Intern", type:"Remote", company:"Google", companyClass:"company-google", loc:"Remote", dur:"2 months", deadline:"2025-11-20", desc:"Build deployment pipelines, automate CI/CD, and optimize GCP project resources.", link:"https://careers.google.com/jobs/results/19877-cloud-devops-intern"},
+    {title:"Business Analyst Intern", type:"Full-Time", company:"Deloitte", companyClass:"", loc:"Mumbai, India", dur:"2 months", deadline:"2025-12-10", desc:"Document requirements, create process maps, and interact directly with clients.", link:"https://www2.deloitte.com/in/en/pages/careers.html"},
+    {title:"QA Automation Intern", type:"Part-Time", company:"Accenture", companyClass:"", loc:"Bangalore, India", dur:"4 months", deadline:"2025-11-18", desc:"Automate regression tests, Selenium or Cypress a plus, and performance monitoring.", link:"https://www.accenture.com/in-en/careers/jobdetails?id=qa-automation-intern"},
+    {title:"Content Writer Intern", type:"Remote", company:"Byju's", companyClass:"", loc:"Remote", dur:"3 months", deadline:"2025-11-04", desc:"Create interactive content, lesson plans, and blog posts for online learners.", link:"https://byjus.com/careers/content-intern"},
+    {title:"Full Stack Intern", type:"Full-Time", company:"Swiggy", companyClass:"", loc:"Bangalore, India", dur:"4 months", deadline:"2025-12-18", desc:"Help build next-gen food delivery stack (Node/React/GraphQL).", link:"https://careers.swiggy.com/fullstack-intern"},
+    {title:"Network Engineer Intern", type:"Remote", company:"Reliance Jio", companyClass:"", loc:"Remote", dur:"5 months", deadline:"2025-12-12", desc:"Network troubleshooting, 5G pilot deployments, optimize backbone infrastructure.", link:"https://careers.jio.com/internships/network"},
+    {title:"Video Editor", type:"Part-Time", company:"Times Internet", companyClass:"", loc:"Noida, India", dur:"2 months", deadline:"2025-11-22", desc:"Cut highlights, produce reels, lead digital campaigns for Times channels.", link:"https://timescareers.com/internships/video-editing"},
+    {title:"IoT Hardware R&D", type:"Full-Time", company:"Siemens", companyClass:"", loc:"Gurgaon, India", dur:"6 months", deadline:"2025-12-20", desc:"Prototype and test hardware sensors for smart manufacturing lines.", link:"https://jobs.siemens.com/jobs/iot-hardware-rd-intern"},
+    {title:"UI/UX Research Intern", type:"Remote", company:"Adobe", companyClass:"", loc:"Remote", dur:"3 months", deadline:"2025-10-28", desc:"Conduct user research, run interviews, and test new features for Adobe products.", link:"https://adobe.wd5.myworkdayjobs.com/en-US/external_experienced/job/UI-UX-Research-Intern"},
+    {title:"Digital Marketing Intern", type:"Full-Time", company:"Unacademy", companyClass:"", loc:"Bangalore, India", dur:"2 months", deadline:"2025-11-24", desc:"Social media, SEO audits, influencer partnerships, Google Ads handling for Unacademy segments.", link:"https://unacademy.com/careers/digital-marketing-intern"}
+];
+
+function formatDate(d) {
+    if (!d) return "";
+    let dt = new Date(d);
+    if (isNaN(dt)) return d;
+    const opts = { month: 'long', day: 'numeric', year: 'numeric'};
+    return dt.toLocaleDateString('en-US', opts);
+}
+function getTagClass(type) {
+    const t = type.toLowerCase();
+    if(t==="full-time") return "tag-fulltime";
+    if(t==="part-time") return "tag-parttime";
+    if(t==="remote") return "tag-remote";
+    return "";
+}
+function renderInternships() {
+    const main = document.getElementById('internshipList');
+    main.innerHTML = internships.map((i,idx)=>`
+    <div class="col-lg-6 col-xl-4 col-md-6">
+        <div class="internship-card">
+            <span class="internship-status-tag ${getTagClass(i.type)}">${i.type}</span>
+            <h3 class="internship-title">${i.title}</h3>
+            <p class="internship-company ${i.companyClass||""}">${i.company}</p>
+            <p class="internship-description">${i.desc.substring(0,90)}${i.desc.length>90?"...":""}</p>
+            <div class="internship-footer">
+                ${i.loc} | ${i.dur} | <span>Deadline: ${formatDate(i.deadline)}</span>
+            </div>
+            <button class="btn btn-view-details" onclick="viewInternship(${idx})"><i class="bi bi-eye"></i> View Details</button>
+        </div>
+    </div>
+    `).join('');
+}
+function viewInternship(idx) {
+    const i = internships[idx];
+    document.getElementById('internshipDetailsModalLabel').textContent = "Internship Details: " + i.title;
+    document.getElementById('internshipDetailsBody').innerHTML = `
+        <div class="modal-detail-item"><strong>Title:</strong> ${i.title}</div>
+        <div class="modal-detail-item"><strong>Type:</strong> <span class="internship-status-tag ${getTagClass(i.type)}" style="position:static">${i.type}</span></div>
+        <div class="modal-detail-item"><strong>Company:</strong> <span class="${i.companyClass||""}">${i.company}</span></div>
+        <div class="modal-detail-item"><strong>Location:</strong> ${i.loc}</div>
+        <div class="modal-detail-item"><strong>Duration:</strong> ${i.dur}</div>
+        <div class="modal-detail-item"><strong>Deadline:</strong> ${formatDate(i.deadline)}</div>
+        <div class="modal-detail-item mt-2"><strong>Apply Link:</strong> <a href="${i.link}" class="apply-link" target="_blank">${i.link}</a></div>
+        <h6 class="mt-4 mb-2" style="color: var(--admin-primary);">Full Description:</h6>
+        <p style="font-size: 0.97rem; color: var(--admin-subtext);">${i.desc}</p>
+    `;
+    new bootstrap.Modal(document.getElementById('internshipDetailsModal')).show();
+}
+renderInternships();
+</script>
+</body>
+</html>

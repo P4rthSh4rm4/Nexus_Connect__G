@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Manage Placements</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --admin-dark-bg: #121217;
+            --admin-card-bg: #1c1c24;
+            --admin-primary: #38e4a9;
+            --admin-secondary: #8c52ff;
+            --admin-danger: #ff5757;
+            --admin-info: #35b3ee;
+            --admin-text: #e0e0e0;
+            --admin-subtext: #a0a0a0;
+            --admin-border: rgba(255, 255, 255, 0.08);
+            --admin-salary: #f5c71a;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--admin-dark-bg);
+            color: var(--admin-text);
+        }
+        .container-fluid { padding: 30px 40px; }
+        .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border);}
+        .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 30px; }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+        .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px; }
+        .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg);}
+        .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+        .placement-card { background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 25px; height: 100%; position: relative; }
+        .placement-tag-group { position: absolute; top: 20px; left: 20px; display: flex; gap: 8px; }
+        .placement-tag { font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
+        .tag-open { background-color: var(--admin-primary); color: var(--admin-dark-bg); }
+        .tag-on-campus { background-color: var(--admin-info); color: white; }
+        .tag-closed { background-color: var(--admin-danger); color: white; }
+        .tag-upcoming { background-color: var(--admin-info); color: white; }
+        .tag-off-campus { background-color: var(--admin-secondary); color: white; }
+        .job-title { font-weight: 700; font-size: 1.23rem; line-height: 1.36; margin-top: 40px; margin-bottom: 6px; }
+        .job-company { font-size: 1.08rem; font-weight: 500; color: var(--admin-primary); margin-bottom: 9px; }
+        .job-description { color: var(--admin-subtext); font-size: 0.96rem; margin-bottom: 15px; }
+        .req-tag { font-size: 0.75rem; font-weight: 500; padding: 5px 10px; border-radius: 4px; margin-right: 8px; display: inline-block; margin-bottom: 5px;}
+        .req-tag-primary { background-color: var(--admin-info); color: white;}
+        .req-tag-plain { background-color: var(--admin-dark-bg); border: 1px solid var(--admin-subtext); color: var(--admin-subtext);}
+        .placement-salary { margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--admin-border); font-size: 0.91rem; color: var(--admin-subtext);}
+        .placement-salary strong { color: var(--admin-salary); font-weight: 600; }
+        .btn-view-details { background: none; border: 1.7px solid var(--admin-info); color: var(--admin-info); font-weight: 600; border-radius: 5px; font-size: 1.01rem; padding: 7px 18px; margin-top: 13px; font-family:inherit;}
+        .btn-view-details:hover, .btn-view-details:focus {background: var(--admin-info); color: var(--admin-dark-bg);}
+        .modal-content { background-color: var(--admin-card-bg); color: var(--admin-text); border: 1px solid var(--admin-border); border-radius: 8px; }
+        .modal-title { color: var(--admin-text); }
+        .modal-detail-item strong { color: var(--admin-subtext); display: inline-block; width: 120px; }
+        .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    </style>
+</head>
+<body>
+<div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <span class="portal-name">Institute Nexus</span>
+        <span class="portal-subtext">Admin Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+        <span class="me-3">Admin User</span>
+        <div class="user-avatar" style="background-color: var(--admin-secondary);"></div>
+        <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+</div>
+<div class="secondary-nav">
+    <div class="d-flex">
+        <a href="/admin.html" class="nav-item-link">Analytics</a>
+        <a href="/admin_stud.html" class="nav-item-link">Students</a>
+        <a href="/admin_teach.html" class="nav-item-link">Teachers</a>
+        <a href="/admin_att.html" class="nav-item-link">Attendance</a>
+        <a href="/admin_cert.html" class="nav-item-link">Certificates</a>
+        <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+        <a href="/admin_proj.html" class="nav-item-link">Projects</a>
+        <a href="/admin_intern.html" class="nav-item-link">Internships</a>
+        <a href="/admin_place.html" class="nav-item-link active-tab">Placements</a>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="page-header-action">
+        <h1>Manage Placements</h1>
+    </div>
+    <div class="row g-4" id="placementList"></div>
+</div>
+<div class="modal fade" id="placementDetailsModal" tabindex="-1" aria-labelledby="placementDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="placementDetailsModalLabel">Placement Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="placementDetailsBody">
+            <!-- Details go here -->
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const placements = [
+{title:"Software Development Engineer", company:"Tech Giants Inc.", tags:["Open","On-Campus"], salary:"18-22 LPA", deadline:"2025-10-10", desc:"Looking for talented engineers proficient in algorithms, DSA and Java. Fast-track interview process.", req:["B.Tech/M.Tech","7.5+ CGPA","No backlogs"], full:"Work with world-class mentors, solve real business problems, and get placed with an excellent salary."},
+{title:"Full Stack Developer", company:"Innovation Labs", tags:["Upcoming","On-Campus"], salary:"12-15 LPA", deadline:"2025-11-01", desc:"Seeking developers skilled in React or Angular and RESTful APIs for scalable product teams.", req:["B.Tech","6.5+ CGPA","Web Dev Exp."], full:"Chance to join an award-winning agile team. Leadership, soft skills, and code quality are valued."},
+{title:"Data Analyst", company:"DataCore Systems", tags:["Upcoming","Off-Campus"], salary:"9-11 LPA", deadline:"2025-10-25", desc:"Join the analytics team to work on big data business intelligence with Python and SQL.", req:["B.Tech/M.Tech","Python/SQL","No backlogs"], full:"Cutting-edge cloud work in a multicultural, international analytics hub, with mentor support."},
+{title:"DevOps Engineer", company:"CloudTech Solutions", tags:["Closed","On-Campus"], salary:"15-18 LPA", deadline:"2025-09-01", desc:"Build CI/CD pipelines and maintain cloud infrastructure. Prior DevOps certifications given preference.", req:["B.Tech/M.Tech","AWS/Azure","Final Year"], full:"Opportunity to work on live infrastructure projects, automation, and efficient deployments."},
+{title:"Backend Java Developer", company:"Infosys", tags:["Open","Off-Campus"], salary:"8-10 LPA", deadline:"2025-11-15", desc:"Enterprise Java APIs, microservices. Spring Boot experience desired.", req:["BCA/B.Tech/MCA","Java","No active backlogs"], full:"Enterprise-level backend experience and professional mentorship are guaranteed."},
+{title:"AI/ML Researcher", company:"Google", tags:["Upcoming","On-Campus"], salary:"30-35 LPA", deadline:"2025-12-20", desc:"Research, prototype, and deploy AI/ML models. Published papers preferred.", req:["B.Tech/MS/PhD","TensorFlow","7.0+ CGPA"], full:"Direct exposure to production-grade AI products used by millions."},
+{title:"Front-End Web Intern", company:"Cognizant", tags:["Open","On-Campus"], salary:"6-7 LPA", deadline:"2025-10-28", desc:"Modern web UI, React preferred, open to all years.", req:["Any UG/PG","React/JS"], full:"Join our front-end core team and contribute to customer-facing web apps."},
+{title:"Business Analyst", company:"Deloitte", tags:["Closed","Off-Campus"], salary:"16 LPA", deadline:"2025-08-25", desc:"Document requirements, run GAP analyses for clients, lead workshops.", req:["MBA/Any UG","MS Excel"], full:"Direct interaction with top clients, training on industry tools provided."},
+{title:"Cloud Architect", company:"Microsoft", tags:["Open","On-Campus"], salary:"27-30 LPA", deadline:"2025-12-01", desc:"Architect cloud solutions on Azure, lead teams, ensure security compliance.", req:["B.Tech/MS","Azure","9+ CGPA"], full:"MS Certified cloud mentors, global infrastructure exposure."},
+{title:"UI Designer", company:"Adobe", tags:["Open","On-Campus"], salary:"11-12 LPA", deadline:"2025-11-30", desc:"Design tools, Figma and creative suite use, strong portfolio needed.", req:["B.Des/B.Tech","Design Portfolio"], full:"Learn user-centric design, work on products used by designers worldwide."},
+{title:"Support Engineer", company:"Wipro", tags:["Upcoming","On-Campus"], salary:"5-7 LPA", deadline:"2025-12-18", desc:"Give IT support, maintain helpdesks, basic networking required.", req:["Any UG","Networking"], full:"Ideal for freshers, in-depth ITIL-based process training."},
+{title:"Full Stack Intern", company:"Tata Steel", tags:["Upcoming","Off-Campus"], salary:"10-13 LPA", deadline:"2025-12-10", desc:"Full-stack roles for internal digitization projects. Multi-language codebase.", req:["B.Tech/M.Tech","Any Stacks"], full:"Be part of an innovation-focused engineering group."},
+{title:"Android Developer", company:"Paytm", tags:["Open","On-Campus"], salary:"14-16 LPA", deadline:"2025-11-02", desc:"Kotlin/Java Android, API integration, payment security experience.", req:["B.Tech/MCA","Kotlin/Java"], full:"Chance to build transaction modules for millions of daily users."},
+{title:"Product Owner", company:"Swiggy", tags:["Closed","Off-Campus"], salary:"15-18 LPA", deadline:"2025-08-20", desc:"End-to-end agile ownership for new app modules, CSPO preferred.", req:["Any UG/PG","Agile/CSPO"], full:"High-visibility digital food delivery projects, CX focus."},
+{title:"Cybersecurity Analyst", company:"Amazon", tags:["Upcoming","On-Campus"], salary:"19-22 LPA", deadline:"2025-10-22", desc:"Protect cloud assets, pen testing, network monitoring in AWS environments.", req:["B.Tech/M.Tech","AWS","No history of misdemeanor"], full:"Join global team, ongoing security badge training."},
+{title:"Test Automation Engineer", company:"Capgemini", tags:["Open","On-Campus"], salary:"7-9 LPA", deadline:"2025-11-12", desc:"Build and manage E2E tests for enterprise systems.", req:["BCA/B.Tech","Selenium","No current backlogs"], full:"Training on Selenium, Jenkins, and other modern stacks."},
+{title:"Systems Engineer", company:"L&T Infotech", tags:["Open","On-Campus"], salary:"8-10 LPA", deadline:"2025-11-09", desc:"Handle internal infra rollouts, L2/L3 support, patch management.", req:["B.Tech","Windows/Linux Admin"], full:"Work with high-uptime large infra, career growth guaranteed."},
+{title:"Blockchain Dev", company:"CoinBase", tags:["Open","Off-Campus"], salary:"24-32 LPA", deadline:"2025-11-29", desc:"Smart contracts, Ethereum, DeFi protocols. Open source contributions a plus.", req:["B.Tech/M.Tech","Solidity/Web3"], full:"Help build scalable new transactions for finance modernization."},
+{title:"Graduate Management Trainee", company:"Reliance Industries", tags:["Closed","On-Campus"], salary:"7 LPA", deadline:"2025-10-01", desc:"Rotation through different plants, MBA preferred, all branches welcome.", req:["Any UG/PG","MBA pref."], full:"Pan-India leadership development roles, exposure to all domains."}
+];
+
+function formatDate(d) {
+    if(!d) return "";
+    let dt = new Date(d);
+    if(isNaN(dt)) return d;
+    const opts = {month:'long', day:'numeric', year:'numeric'};
+    return dt.toLocaleDateString('en-US',opts);
+}
+function getTagClass(tag) {
+    tag = tag.toLowerCase();
+    if(tag=="open") return "tag-open";
+    if(tag=="on-campus") return "tag-on-campus";
+    if(tag=="closed") return "tag-closed";
+    if(tag=="upcoming") return "tag-upcoming";
+    if(tag=="off-campus") return "tag-off-campus";
+    return "";
+}
+function renderPlacements() {
+    const main = document.getElementById('placementList');
+    main.innerHTML = placements.map((p,idx)=>`
+    <div class="col-lg-6 col-xl-4 col-md-6">
+        <div class="placement-card">
+            <div class="placement-tag-group">
+                ${p.tags.map(t=>`<span class="placement-tag ${getTagClass(t)}">${t}</span>`).join('')}
+            </div>
+            <h3 class="job-title">${p.title}</h3>
+            <p class="job-company">${p.company}</p>
+            <p class="job-description">${p.desc.substring(0,90)}${p.desc.length>90?"...":""}</p>
+            <div class="mb-2">
+                ${p.req.map(r=>r.includes("CGPA")||r.includes("AWS")||r.includes("Java")?"<span class='req-tag req-tag-primary'>"+r+"</span>":"<span class='req-tag req-tag-plain'>"+r+"</span>").join("")}
+            </div>
+            <div class="placement-salary">
+                <strong>₹${p.salary}</strong> | ${p.deadline === "Closed" ? "Closed" : formatDate(p.deadline)}
+            </div>
+            <button class="btn btn-view-details" onclick="viewPlacement(${idx})"><i class="bi bi-eye"></i> View Details</button>
+        </div>
+    </div>
+    `).join('');
+}
+function viewPlacement(idx) {
+    const p = placements[idx];
+    document.getElementById('placementDetailsModalLabel').textContent = "Placement Details: " + p.title;
+    document.getElementById('placementDetailsBody').innerHTML = `
+        <h4 class="mb-1" style="color: var(--admin-primary);">${p.title}</h4>
+        <h6 class="mb-3" style="color: var(--admin-subtext);">${p.company}</h6>
+        <div class="modal-detail-item">
+            <strong>Salary:</strong> <span>₹${p.salary}</span>
+        </div>
+        <div class="modal-detail-item">
+            <strong>Deadline:</strong> <span>${p.deadline === "Closed" ? "Closed" : formatDate(p.deadline)}</span>
+        </div>
+        <div class="modal-detail-item">
+            <strong>Tags:</strong> <span>${p.tags.map(t=>`<span class="placement-tag ${getTagClass(t)}" style="margin-right:4px;">${t}</span>`).join('')}</span>
+        </div>
+        <div class="modal-detail-item">
+            <strong>Description:</strong>
+            <div style="margin-left:0; margin-top:3px;">${p.desc}</div>
+        </div>
+        <div class="modal-detail-item">
+            <strong>Requirements:</strong>
+            <div style="margin-left:0; margin-top:3px;">${p.req.map(r=>r.includes("CGPA")||r.includes("AWS")||r.includes("Java")?"<span class='req-tag req-tag-primary'>"+r+"</span>":"<span class='req-tag req-tag-plain'>"+r+"</span>").join("")}</div>
+        </div>
+        <div class="modal-detail-item mt-2">
+            <strong>Details:</strong>
+            <div style="margin-left:0; margin-top:3px; color: var(--admin-subtext);">${p.full}</div>
+        </div>
+    `;
+    new bootstrap.Modal(document.getElementById('placementDetailsModal')).show();
+}
+renderPlacements();
+</script>
+</body>
+</html>

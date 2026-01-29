@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Certificates Overview</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            --admin-dark-bg: #121217;
+            --admin-card-bg: #1c1c24;
+            --admin-primary: #38e4a9;     /* Green (Active/Accent/Points) */
+            --admin-secondary: #8c52ff;   /* Purple (Certs Issued) */
+            --admin-danger: #ff5757;      /* Red */
+            --admin-info: #35b3ee;        /* Blue */
+            --admin-text: #e0e0e0;
+            --admin-subtext: #a0a0a0;
+            --admin-border: rgba(255, 255, 255, 0.08);
+            --rank-1-color: #ffd700;      /* Gold for Rank 1 */
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--admin-dark-bg); color: var(--admin-text);}
+        .container-fluid { padding: 30px 40px; }
+        
+        /* --- 1. NAVIGATION & HEADER --- */
+        .portal-header { background-color: var(--admin-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--admin-border); }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--admin-primary); margin-left: 8px;}
+        .secondary-nav { background-color: var(--admin-card-bg); padding: 0 40px; border-bottom: 1px solid var(--admin-border); margin-bottom: 40px; }
+        .nav-item-link { color: var(--admin-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px; }
+        .nav-item-link.active-tab { color: var(--admin-primary); border-bottom: 3px solid var(--admin-primary); background-color: var(--admin-dark-bg); }
+        .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+
+        /* --- 2. STATS CARDS (Generous Padding) --- */
+        .stats-card {
+            background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px;
+            padding: 30px; /* Generous padding */
+            height: 100%; display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 20px; cursor: pointer;
+        }
+        .stats-label { color: var(--admin-subtext); font-weight: 500; font-size: 1rem; }
+        .stats-value { font-size: 2.5rem; font-weight: 700; line-height: 1.1; margin-top: 5px; }
+        .stats-icon-wrapper { font-size: 3rem; opacity: 0.8; }
+        .icon-certs-issued { color: var(--admin-secondary); }
+        .icon-points-granted { color: var(--admin-primary); }
+
+        /* --- 3. PERFORMANCE & GRANTS LISTS (Max Spacing) --- */
+        .perf-card {
+            background-color: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px;
+            padding: 30px; /* Generous padding */
+            height: 100%;
+        }
+        .section-header { font-size: 1.4rem; font-weight: 600; margin-bottom: 25px; }
+        
+        .perf-item {
+            padding: 15px 0; /* MAXIMIZED Vertical Spacing */
+            border-bottom: 1px solid var(--admin-border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .perf-item:last-child { border-bottom: none; }
+
+        .perf-name { font-weight: 600; line-height: 1.3; font-size: 1.05rem; }
+        .perf-subtext { font-size: 0.85rem; color: var(--admin-subtext); }
+
+        .points-badge-sm {
+            background-color: var(--admin-primary); color: var(--admin-dark-bg);
+            font-weight: 600; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;
+        }
+        .points-badge-purple { background-color: var(--admin-secondary); }
+        
+        /* --- 4. LEADERBOARD & TRANSACTION TABLE STYLES --- */
+        .leaderboard-container { background-color: var(--admin-card-bg); border-radius: 8px; border: 1px solid var(--admin-border); padding: 30px; margin-top: 40px; }
+        .leaderboard-table-wrapper { overflow-x: auto; }
+        .leaderboard-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 800px; }
+        
+        .leaderboard-table th { color: var(--admin-subtext); font-weight: 500; font-size: 0.95rem; padding: 18px 20px; border-bottom: 1px solid var(--admin-border); text-align: left; }
+        .leaderboard-table td { padding: 15px 20px; font-size: 1.0rem; border-bottom: 1px solid var(--admin-border); vertical-align: middle; }
+        
+        .rank-icon { font-size: 1.2rem; margin-right: 15px; }
+        .rank-1 .rank-icon { color: var(--rank-1-color); }
+        .transaction-points { background-color: var(--admin-secondary); color: white; font-weight: 600; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; }
+
+        /* --- 5. EDIT MODE STYLES --- */
+        .editable-input { background-color: var(--admin-dark-bg); border: 1px solid var(--admin-border); color: var(--admin-text); padding: 4px 8px; border-radius: 4px; width: 80px; text-align: right; font-size: 0.9rem; }
+        .edit-view { display: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="portal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <span class="portal-name">Institute Nexus</span>
+            <span class="portal-subtext">Admin Portal</span>
+        </div>
+        <div class="user-profile d-flex align-items-center">
+            <span class="me-3">Admin User</span>
+            <div class="user-avatar" style="background-color: var(--admin-secondary);"></div>
+            <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="secondary-nav">
+        <div class="d-flex">
+            <a href="/admin.html" class="nav-item-link">Analytics</a>
+            <a href="/admin_stud.html" class="nav-item-link">Students</a>
+            <a href="/admin_teach.html" class="nav-item-link">Teachers</a>
+            <a href="/admin_att.html" class="nav-item-link">Attendance</a>
+            <a href="/admin_cert.html" class="nav-item-link active-tab">Certificates</a>
+            <a href="/admin_notice.html" class="nav-item-link">Notices</a>
+            <a href="/admin_proj.html" class="nav-item-link">Projects</a>
+            <a href="/admin_intern.html" class="nav-item-link">Internships</a>
+            <a href="/admin_place.html" class="nav-item-link">Placements</a>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <h1 class="mb-4">Certificates Overview</h1>
+
+        <!-- Stats Cards Row -->
+        <div class="row g-4 mb-5">
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card icon-certs-issued" data-bs-toggle="modal" data-bs-target="#dataOverviewModal" data-title="Total Certificates">
+                    <div><div class="stats-label">Total Certificates</div><div class="stats-value">8</div></div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-award-fill"></i></div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card icon-points-granted" data-bs-toggle="modal" data-bs-target="#dataOverviewModal" data-title="Total Points Granted">
+                    <div><div class="stats-label">Total Points Granted</div><div class="stats-value">680</div></div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-trophy-fill"></i></div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card icon-active-students" data-bs-toggle="modal" data-bs-target="#dataOverviewModal" data-title="Active Students">
+                    <div><div class="stats-label">Active Students</div><div class="stats-value">7</div></div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-people-fill"></i></div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card icon-active-teachers" data-bs-toggle="modal" data-bs-target="#dataOverviewModal" data-title="Active Teachers">
+                    <div><div class="stats-label">Active Teachers</div><div class="stats-value">6</div></div>
+                    <div class="stats-icon-wrapper"><i class="bi bi-mortarboard-fill"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Performance & Recent Grants Row -->
+        <div class="row g-4">
+            
+            <div class="col-lg-6">
+                <div class="perf-card">
+                    <h2 class="section-header">Teacher Performance</h2>
+                    <ul class="list-unstyled">
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Dr. Amit Kumar</div><div class="perf-subtext">3 certificates • 3 students</div></div>
+                            <span class="points-badge-sm">260 pts</span>
+                        </li>
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Prof. Sneha Reddy</div><div class="perf-subtext">1 certificate • 1 students</div></div>
+                            <span class="points-badge-sm">100 pts</span>
+                        </li>
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Prof. Priya Gupta</div><div class="perf-subtext">1 certificate • 1 students</div></div>
+                            <span class="points-badge-sm">95 pts</span>
+                        </li>
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Dr. Rohan Mehta</div><div class="perf-subtext">1 certificate • 1 students</div></div>
+                            <span class="points-badge-sm">85 pts</span>
+                        </li>
+                        <li class="perf-item" style="border-bottom: none;">
+                            <div class="perf-details"><div class="perf-name">Dr. Rajesh Sharma</div><div class="perf-subtext">1 certificate • 1 students</div></div>
+                            <span class="points-badge-sm points-badge-purple">75 pts</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="perf-card">
+                    <h2 class="section-header">Recent Grants</h2>
+                    <ul class="list-unstyled">
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Kavya Reddy</div><div class="perf-subtext">AWS Solutions Architect • By Dr. Amit Kumar • 9/28/2025</div></div>
+                            <span class="points-badge-sm">100 pts</span>
+                        </li>
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Priya Sharma</div><div class="perf-subtext">Google Cloud Professional • By Prof. Sneha Reddy • 9/25/2025</div></div>
+                            <span class="points-badge-sm">100 pts</span>
+                        </li>
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Rahul Verma</div><div class="perf-subtext">Azure Administrator • By Dr. Rajesh Sharma • 9/22/2025</div></div>
+                            <span class="points-badge-sm points-badge-purple">75 pts</span>
+                        </li>
+                        <li class="perf-item">
+                            <div class="perf-details"><div class="perf-name">Ananya Patel</div><div class="perf-subtext">Kubernetes Administrator • By Dr. Amit Kumar • 9/20/2025</div></div>
+                            <span class="points-badge-sm points-badge-purple">90 pts</span>
+                        </li>
+                        <li class="perf-item" style="border-bottom: none;">
+                            <div class="perf-details"><div class="perf-name">Rohan Malhotra</div><div class="perf-subtext">Machine Learning • By Dr. Rohan Mehta • 9/18/2025</div></div>
+                            <span class="points-badge-sm points-badge-purple">85 pts</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="leaderboard-container">
+            <div class="leaderboard-title-row">
+                <h2 class="leaderboard-header">Student Leaderboard (Editable)</h2>
+                <span class="edit-status-text">Click Edit to modify points</span>
+            </div>
+            
+            <div class="leaderboard-table-wrapper">
+                <table class="leaderboard-table" id="studentLeaderboard">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Rank</th>
+                            <th style="width: 35%;">Student Name</th>
+                            <th style="width: 15%;">Certificates</th>
+                            <th style="width: 25%;">Total Points</th>
+                            <th style="width: 10%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="rank-1" data-id="1">
+                            <td class="rank-col"><i class="bi bi-trophy-fill rank-icon"></i> #1</td>
+                            <td>Kavya Reddy</td>
+                            <td class="cert-col"><div class="view-mode">6</div><div class="edit-view"><input type="text" class="editable-input" value="6"></div></td>
+                            <td class="points-col"><div class="view-mode">920 pts</div><div class="edit-view"><input type="text" class="editable-input" value="920"> pts</div></td>
+                            <td class="action-btns">
+                                <button class="view-mode" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-pencil"></i></button>
+                                <div class="edit-view">
+                                    <button onclick="saveChanges(this.closest('tr'))"><i class="bi bi-check-lg" style="color: var(--admin-primary);"></i></button>
+                                    <button class="btn-danger" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-x-lg"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr class="rank-2" data-id="2">
+                            <td class="rank-col"><i class="bi bi-award-fill rank-icon"></i> #2</td>
+                            <td>Priya Sharma</td>
+                            <td class="cert-col"><div class="view-mode">5</div><div class="edit-view"><input type="text" class="editable-input" value="5"></div></td>
+                            <td class="points-col"><div class="view-mode">850 pts</div><div class="edit-view"><input type="text" class="editable-input" value="850"> pts</div></td>
+                            <td class="action-btns">
+                                <button class="view-mode" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-pencil"></i></button>
+                                <div class="edit-view">
+                                    <button onclick="saveChanges(this.closest('tr'))"><i class="bi bi-check-lg" style="color: var(--admin-primary);"></i></button>
+                                    <button class="btn-danger" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-x-lg"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr class="rank-3" data-id="3">
+                            <td class="rank-col"><i class="bi bi-patch-check-fill rank-icon"></i> #3</td>
+                            <td>Rahul Verma</td>
+                            <td class="cert-col"><div class="view-mode">4</div><div class="edit-view"><input type="text" class="editable-input" value="4"></div></td>
+                            <td class="points-col"><div class="view-mode">720 pts</div><div class="edit-view"><input type="text" class="editable-input" value="720"> pts</div></td>
+                            <td class="action-btns">
+                                <button class="view-mode" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-pencil"></i></button>
+                                <div class="edit-view">
+                                    <button onclick="saveChanges(this.closest('tr'))"><i class="bi bi-check-lg" style="color: var(--admin-primary);"></i></button>
+                                    <button class="btn-danger" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-x-lg"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr data-id="4"><td class="rank-col">#4</td><td>Ananya Patel</td><td class="cert-col"><div class="view-mode">3</div><div class="edit-view"><input type="text" class="editable-input" value="3"></div></td><td class="points-col"><div class="view-mode">680 pts</div><div class="edit-view"><input type="text" class="editable-input" value="680"> pts</div></td><td class="action-btns"><button class="view-mode" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-pencil"></i></button><div class="edit-view"><button onclick="saveChanges(this.closest('tr'))"><i class="bi bi-check-lg" style="color: var(--admin-primary);"></i></button><button class="btn-danger" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-x-lg"></i></button></div></td></tr>
+                        <tr data-id="5"><td class="rank-col">#5</td><td>Rohan Malhotra</td><td class="cert-col"><div class="view-mode">4</div><div class="edit-view"><input type="text" class="editable-input" value="4"></div></td><td class="points-col"><div class="view-mode">620 pts</div><div class="edit-view"><input type="text" class="editable-input" value="620"> pts</div></td><td class="action-btns"><button class="view-mode" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-pencil"></i></button><div class="edit-view"><button onclick="saveChanges(this.closest('tr'))"><i class="bi bi-check-lg" style="color: var(--admin-primary);"></i></button><button class="btn-danger" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-x-lg"></i></button></div></td></tr>
+                        <tr data-id="6"><td class="rank-col">#6</td><td>Vikram Singh</td><td class="cert-col"><div class="view-mode">3</div><div class="edit-view"><input type="text" class="editable-input" value="3"></div></td><td class="points-col"><div class="view-mode">560 pts</div><div class="edit-view"><input type="text" class="editable-input" value="560"> pts</div></td><td class="action-btns"><button class="view-mode" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-pencil"></i></button><div class="edit-view"><button onclick="saveChanges(this.closest('tr'))"><i class="bi bi-check-lg" style="color: var(--admin-primary);"></i></button><button class="btn-danger" onclick="toggleEdit(this.closest('tr'))"><i class="bi bi-x-lg"></i></button></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="transaction-log-container">
+            <h2 class="section-header">All Certificate Grants</h2>
+            <div class="leaderboard-table-wrapper">
+                <table class="leaderboard-table transaction-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Student</th>
+                            <th style="width: 30%;">Certificate</th>
+                            <th style="width: 20%;">Granted By</th>
+                            <th style="width: 15%;">Department</th>
+                            <th style="width: 10%;">Points</th>
+                            <th style="width: 10%;">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Kavya Reddy</td><td>AWS Solutions Architect</td><td>Dr. Amit Kumar</td><td>Computer Science</td><td><span class="transaction-points">100 pts</span></td><td>9/28/2025</td></tr>
+                        <tr><td>Priya Sharma</td><td>Google Cloud Professional</td><td>Prof. Sneha Reddy</td><td>Computer Science</td><td><span class="transaction-points">100 pts</span></td><td>9/25/2025</td></tr>
+                        <tr><td>Rahul Verma</td><td>Azure Administrator</td><td>Dr. Rajesh Sharma</td><td>Computer Science</td><td><span class="transaction-points points-badge-purple">75 pts</span></td><td>9/22/2025</td></tr>
+                        <tr><td>Ananya Patel</td><td>Kubernetes Administrator</td><td>Dr. Amit Kumar</td><td>Computer Science</td><td><span class="transaction-points points-badge-purple">90 pts</span></td><td>9/20/2025</td></tr>
+                        <tr><td>Rohan Malhotra</td><td>Machine Learning</td><td>Dr. Rohan Mehta</td><td>Computer Science</td><td><span class="transaction-points points-badge-purple">85 pts</span></td><td>9/18/2025</td></tr>
+                        <tr><td>Kavya Reddy</td><td>Full Stack Development</td><td>Prof. Priya Gupta</td><td>Computer Science</td><td><span class="transaction-points points-badge-purple">95 pts</span></td><td>9/15/2025</td></tr>
+                        <tr><td>Vikram Singh</td><td>Python Programming</td><td>Dr. Amit Kumar</td><td>Computer Science</td><td><span class="transaction-points points-badge-purple">70 pts</span></td><td>9/12/2025</td></tr>
+                        <tr><td>Arjun Kumar</td><td>IoT Fundamentals</td><td>Prof. Meera Nair</td><td>Electronics</td><td><span class="transaction-points points-badge-purple">65 pts</span></td><td>9/10/2025</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="dataOverviewModal" tabindex="-1" aria-labelledby="dataOverviewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dataOverviewModalLabel">Data Overview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>This modal displays the detailed data or chart for the selected metric. The total value is: <strong id="modalDataValue"></strong></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function getLeaderboardData() {
+            let data = localStorage.getItem('studentLeaderboardData');
+            if (data) return JSON.parse(data);
+            data = [
+                { id: 1, name: "Kavya Reddy", certs: 6, points: 920 },
+                { id: 2, name: "Priya Sharma", certs: 5, points: 850 },
+                { id: 3, name: "Rahul Verma", certs: 4, points: 720 },
+                { id: 4, name: "Ananya Patel", certs: 3, points: 680 },
+                { id: 5, name: "Rohan Malhotra", certs: 4, points: 620 },
+                { id: 6, name: "Vikram Singh", certs: 3, points: 560 }
+            ];
+            localStorage.setItem('studentLeaderboardData', JSON.stringify(data));
+            return data;
+        }
+        function setLeaderboardData(data) {
+            localStorage.setItem('studentLeaderboardData', JSON.stringify(data));
+        }
+        function updateLeaderboardTable() {
+            const data = getLeaderboardData();
+            const rows = document.querySelectorAll('#studentLeaderboard tbody tr');
+            rows.forEach((row, i) => {
+                const d = data[i];
+                if (d) {
+                    row.querySelector('.cert-col .view-mode').textContent = d.certs;
+                    row.querySelector('.cert-col .edit-view input').value = d.certs;
+                    row.querySelector('.points-col .view-mode').textContent = d.points + " pts";
+                    row.querySelector('.points-col .edit-view input').value = d.points;
+                }
+            });
+        }
+        function toggleEdit(rowElement) {
+            const isEditing = rowElement.classList.toggle('is-editing');
+            const viewElements = rowElement.querySelectorAll('.view-mode');
+            const editElements = rowElement.querySelectorAll('.edit-view');
+            if (isEditing) {
+                viewElements.forEach(el => el.style.display = 'none');
+                editElements.forEach(el => el.style.display = 'block');
+            } else {
+                viewElements.forEach(el => el.style.display = 'block');
+                editElements.forEach(el => el.style.display = 'none');
+            }
+        }
+        function saveChanges(rowElement) {
+            const certsInput = rowElement.querySelector('.cert-col .edit-view input');
+            const pointsInput = rowElement.querySelector('.points-col .edit-view input');
+            const certsView = rowElement.querySelector('.cert-col .view-mode');
+            const pointsView = rowElement.querySelector('.points-col .view-mode');
+            
+            certsView.textContent = certsInput.value;
+            pointsView.textContent = pointsInput.value + ' pts';
+            
+            let data = getLeaderboardData();
+            const idx = parseInt(rowElement.dataset.id, 10) - 1;
+            if (data[idx]) {
+                data[idx].certs = certsInput.value;
+                data[idx].points = pointsInput.value;
+                setLeaderboardData(data);
+            }
+            toggleEdit(rowElement);
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLeaderboardTable();
+            document.querySelectorAll('#studentLeaderboard tbody tr').forEach(row => {
+                row.querySelectorAll('.edit-view').forEach(el => el.style.display = 'none');
+            });
+            // Stats/data overview modal
+            const overviewModal = document.getElementById('dataOverviewModal');
+            overviewModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const title = button.getAttribute('data-title');
+                const value = button.querySelector('.stats-value').textContent;
+                const modalTitle = overviewModal.querySelector('#dataOverviewModalLabel');
+                const modalBodyValue = overviewModal.querySelector('#modalDataValue');
+                modalTitle.textContent = title;
+                modalBodyValue.textContent = value;
+            });
+        });
+    </script>
+</body>
+</html>

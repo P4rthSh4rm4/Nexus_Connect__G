@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Placements</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --student-dark-bg: #121217;
+            --student-card-bg: #1c1c24;
+            --student-header-bg: #1c1c24;
+            --student-primary: #38e4a9;
+            --student-secondary: #8c52ff;
+            --student-danger: #ff5757;
+            --student-info: #35b3ee;
+            --student-text: #e0e0e0;
+            --student-subtext: #a0a0a0;
+            --student-border: rgba(255, 255, 255, 0.08);
+            --student-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            --student-salary: #f5c71a;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--student-dark-bg);
+            color: var(--student-text);
+        }
+        .container-fluid { padding: 30px 40px; }
+        .portal-header { background-color: var(--student-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--student-border);}
+        .portal-header .logo-icon { font-size: 1.5rem; color: var(--student-primary);}
+        .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--student-text);}
+        .portal-header .portal-subtext { color: var(--student-subtext); font-size: 0.8rem; margin-left: 10px;}
+        .user-profile { font-weight: 600; color: var(--student-text);}
+        .user-avatar { width: 35px; height: 35px; background-color: var(--student-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--student-primary);}
+        .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+        .secondary-nav { background-color: var(--student-card-bg); padding: 0 40px; border-bottom: 1px solid var(--student-border);}
+        .nav-item-link { color: var(--student-subtext); font-weight: 500; padding: 15px 20px; transition: color 0.2s, background-color 0.2s; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+        .nav-item-link:hover { color: var(--student-text);}
+        .nav-item-link.active-tab { color: var(--student-primary); border-bottom: 3px solid var(--student-primary); background-color: var(--student-dark-bg);}
+        .placement-board-header { padding: 30px 0 20px; margin-bottom: 20px;}
+        .placement-board-header h1 { font-size: 1.8rem; font-weight: 600; color: var(--student-text);}
+        .placement-board-header p { color: var(--student-subtext); font-size: 1rem;}
+        .placement-card { background-color: var(--student-card-bg); border: 1px solid var(--student-border); border-radius: 8px; padding: 25px; height: 100%; display: flex; flex-direction: column; position: relative;}
+        .job-icon { font-size: 2rem; color: var(--student-primary); margin-bottom: 15px;}
+        .job-title { font-weight: 700; font-size: 1.5rem; line-height: 1.3; margin-bottom: 5px; color: var(--student-text);}
+        .job-company { font-size: 1.1rem; font-weight: 500; margin-bottom: 15px; color: var(--student-primary);}
+        .job-company-closed { color: var(--student-subtext); }
+        .job-description { color: var(--student-subtext); font-size: 0.9rem; line-height: 1.5; flex-grow: 1; margin-bottom: 20px;}
+        .tag-group { position: absolute; top: 25px; right: 25px; display: flex; gap: 8px;}
+        .job-tag { font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; white-space: nowrap;}
+        .tag-oncampus { background-color: var(--student-primary); color: var(--student-dark-bg);}
+        .tag-offcampus { background-color: var(--student-secondary); color: white;}
+        .tag-open { background-color: var(--student-primary); color: var(--student-dark-bg);}
+        .tag-upcoming { background-color: var(--student-info); color: white;}
+        .tag-closed { background-color: var(--student-danger); color: white;}
+        .job-meta { margin-bottom: 10px; font-size: 0.95rem; font-weight: 500;}
+        .job-meta i { margin-right: 8px;}
+        .job-salary i { color: var(--student-salary);}
+        .job-deadline i { color: var(--student-info);}
+        .salary-text { color: var(--student-salary);}
+        btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+        .deadline-text { color: var(--student-subtext);}
+        .req-tag-container { padding-top: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--student-border); margin-bottom: 20px;}
+        .req-label { color: var(--student-text); font-weight: 600; font-size: 0.85rem; margin-bottom: 8px;}
+        .req-tag { font-size: 0.75rem; font-weight: 500; padding: 5px 10px; border-radius: 4px; background-color: var(--student-secondary); color: white; margin-right: 8px; margin-bottom: 5px; display: inline-block;}
+        .req-tag-no-bg { background-color: var(--student-dark-bg); border: 1px solid var(--student-subtext); color: var(--student-subtext);}
+        .btn-register { width: 100%; background-color: var(--student-primary); color: var(--student-dark-bg); font-weight: 700; padding: 12px; border-radius: 6px; text-decoration: none; text-align: center; transition: background-color 0.2s; border: none; cursor: pointer;}
+        .btn-register:hover { background-color: #2fb885; color: var(--student-dark-bg);}
+        .btn-closed { background-color: var(--student-danger); cursor: not-allowed;}
+        .btn-closed:hover { background-color: var(--student-danger);}
+    </style>
+</head>
+<body>
+    <div class="portal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-a-circle-fill logo-icon me-2"></i>
+            <span class="portal-name">Institute Nexus</span>
+            <span class="portal-subtext">Student Portal</span>
+        </div>
+        <div class="user-profile d-flex align-items-center">
+            <span class="me-3">Parth Sharma</span>
+            <div class="user-avatar"></div>
+            <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+    <div class="secondary-nav">
+        <div class="d-flex">
+            <a href="/student.html" class="nav-item-link">Notices</a>
+            <a href="/attendence_stud.html" class="nav-item-link" id="attendenceTab">Attendence</a>
+            <a href="/certi.html" class="nav-item-link">Certifications</a>
+            <a href="/projects_stud.html" class="nav-item-link">Project</a>
+            <a href="/internships.html" class="nav-item-link">Internship</a>
+            <a href="/quiz.html" class="nav-item-link">Quiz</a>
+            <a href="#" class="nav-item-link active-tab">Placements</a>
+            <a href="/leaderboard_stud.html" class="nav-item-link">Leaderboard</a>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="row placement-board-header">
+            <div class="col-12">
+                <h1>Placements</h1>
+                <p>Explore placement opportunities and campus recruitment drives</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-6 col-md-12">
+                <div class="placement-card">
+                    <div class="job-icon"><i class="bi bi-briefcase-fill"></i></div>
+                    <div class="tag-group">
+                        <span class="job-tag tag-oncampus">On-Campus</span>
+                        <span class="job-tag tag-open">Open</span>
+                    </div>
+                    <h3 class="job-title">Software Development Engineer</h3>
+                    <p class="job-company">Tech Giants Inc.</p>
+                    <p class="job-description">Looking for talented engineers proficient in data structures, algorithms, and system design.</p>
+                    <div class="job-meta job-salary">
+                        <i class="bi bi-currency-dollar"></i> <span class="salary-text">₹18-22 LPA</span>
+                    </div>
+                    <div class="job-meta job-deadline">
+                        <i class="bi bi-calendar-check-fill"></i> <span class="deadline-text">October 10, 2025</span>
+                    </div>
+                    <div class="req-tag-container">
+                        <p class="req-label">Requirements:</p>
+                        <span class="req-tag">B.Tech/M.Tech</span>
+                        <span class="req-tag">7.5+ CGPA</span>
+                        <span class="req-tag req-tag-no-bg">No backlogs</span>
+                    </div>
+                    <a href="https://forms.gle/HzQqhtgLMW1dZpXs8" target="_blank" rel="noopener" class="btn-register">Register Now</a>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="placement-card">
+                    <div class="job-icon"><i class="bi bi-briefcase-fill"></i></div>
+                    <div class="tag-group">
+                        <span class="job-tag tag-oncampus">On-Campus</span>
+                        <span class="job-tag tag-open">Open</span>
+                    </div>
+                    <h3 class="job-title">Full Stack Developer</h3>
+                    <p class="job-company">Innovation Labs</p>
+                    <p class="job-description">Seeking developers with strong web development skills and experience in modern frameworks.</p>
+                    <div class="job-meta job-salary">
+                        <i class="bi bi-currency-dollar"></i> <span class="salary-text">₹12-15 LPA</span>
+                    </div>
+                    <div class="job-meta job-deadline">
+                        <i class="bi bi-calendar-check-fill"></i> <span class="deadline-text">October 15, 2025</span>
+                    </div>
+                    <div class="req-tag-container">
+                        <p class="req-label">Requirements:</p>
+                        <span class="req-tag">B.Tech</span>
+                        <span class="req-tag">7.0+ CGPA</span>
+                        <span class="req-tag">React/Node.js experience</span>
+                    </div>
+                    <a href="https://forms.gle/t7rYcgAFsBydZpRi8" target="_blank" rel="noopener" class="btn-register">Register Now</a>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="placement-card">
+                    <div class="job-icon"><i class="bi bi-briefcase-fill"></i></div>
+                    <div class="tag-group">
+                        <span class="job-tag tag-offcampus">Off-Campus</span>
+                        <span class="job-tag tag-upcoming">Upcoming</span>
+                    </div>
+                    <h3 class="job-title">Data Analyst</h3>
+                    <p class="job-company job-company-closed">DataCore Systems</p>
+                    <p class="job-description">Join our analytics team to work on big data projects and business intelligence solutions.</p>
+                    <div class="job-meta job-salary">
+                        <i class="bi bi-currency-dollar"></i> <span class="salary-text">₹9-11 LPA</span>
+                    </div>
+                    <div class="job-meta job-deadline">
+                        <i class="bi bi-calendar-check-fill"></i> <span class="deadline-text">Nov 1, 2025</span>
+                    </div>
+                    <div class="req-tag-container">
+                        <p class="req-label">Requirements:</p>
+                        <span class="req-tag">Statistics</span>
+                        <span class="req-tag">SQL</span>
+                        <span class="req-tag">Python</span>
+                    </div>
+                    <button class="btn-register btn-closed">Upcoming</button>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12">
+                <div class="placement-card">
+                    <div class="job-icon"><i class="bi bi-briefcase-fill"></i></div>
+                    <div class="tag-group">
+                        <span class="job-tag tag-oncampus">On-Campus</span>
+                        <span class="job-tag tag-closed">Closed</span>
+                    </div>
+                    <h3 class="job-title">DevOps Engineer</h3>
+                    <p class="job-company job-company-closed">CloudTech Solutions</p>
+                    <p class="job-description">Build and maintain CI/CD pipelines and cloud infrastructure for enterprise applications.</p>
+                    <div class="job-meta job-salary">
+                        <i class="bi bi-currency-dollar"></i> <span class="salary-text">₹15-18 LPA</span>
+                    </div>
+                    <div class="job-meta job-deadline">
+                        <i class="bi bi-calendar-check-fill"></i> <span class="deadline-text">Closed</span>
+                    </div>
+                    <div class="req-tag-container">
+                        <p class="req-label">Requirements:</p>
+                        <span class="req-tag">AWS</span>
+                        <span class="req-tag">Kubernetes</span>
+                        <span class="req-tag">Linux</span>
+                    </div>
+                    <button class="btn-register btn-closed">Closed</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

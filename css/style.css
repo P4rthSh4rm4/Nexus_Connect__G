@@ -1,0 +1,179 @@
+/* ------------------------------------ */
+/* 1. GLOBAL STYLES & BACKGROUND */
+/* ------------------------------------ */
+
+body {
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    padding: 50px 0;
+    /* Blue-themed radial gradients */
+    background-image: radial-gradient(circle at 50% 10%, rgba(53, 179, 238, 0.12), transparent 50%),
+                      radial-gradient(circle at 90% 90%, rgba(0, 140, 255, 0.11), transparent 50%);
+}
+
+
+/* ------------------------------------ */
+/* 2. HEADER & TITLE STYLES */
+/* ------------------------------------ */
+
+.logo-icon {
+    width: 80px;
+    height: 80px;
+    /* Blue gradient square */
+    background: linear-gradient(135deg, #156dac, #35b3ee);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Soft blue glow */
+    box-shadow: 0 0 20px rgba(53,179,238, 0.39);
+}
+
+.logo-icon img {
+    width: 50px;
+    height: 50px;
+    filter: brightness(0) invert(1);
+}
+
+/* Blue text gradient for main-title */
+.main-title {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #156dac, #35b3ee);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+
+/* ------------------------------------ */
+/* 3. BUTTON STYLES (CTAs) */
+/* ------------------------------------ */
+
+.btn-primary-custom {
+    background-color: #35b3ee; /* Blue */
+    border-color: #35b3ee;
+    padding: 10px 30px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    background-color: #156dac; /* Darker Blue on hover */
+    border-color: #156dac;
+    transform: translateY(-2px);
+}
+
+.btn-outline-custom {
+    background-color: transparent;
+    border: 1px solid #4a4a4a;
+    color: #e0e0e0;
+    padding: 10px 30px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-custom:hover {
+    border-color: #35b3ee;
+    color: #35b3ee;
+}
+
+
+/* ------------------------------------ */
+/* 4. FEATURE CARD STYLES */
+/* ------------------------------------ */
+
+.feature-card {
+    background-color: #1a1a1a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 200px;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(53,179,238, 0.18); /* Blue shadow on hover */
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 15px;
+    background: linear-gradient(45deg, #156dac, #35b3ee);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-icon img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
+}
+
+.feature-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.feature-description {
+    color: #a0a0a0;
+    font-size: 0.9rem;
+}
+
+/* ------------------------------------ */
+/* Custom CSS for Theming and Layout */
+/* ------------------------------------ */
+
+.nexus-login-body {
+    background: linear-gradient(135deg, #0f0f0f, #0e1c2f, #0a0a0a);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+.nexus-login-card {
+    background-color: #1a1a1a;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 0 30px rgba(53,179,238, 0.18);
+    max-width: 380px;
+    width: 100%;
+}
+
+/* ...rest of your code remains the same... */
+
+/* --- BLUE ACCENTS ADJUSTMENT FOR SELECTED FIXED BADGES --- */
+.student-tag-academic {
+    background-color: rgba(53, 179, 238, 0.16);
+    color: #35b3ee;
+}
+.student-navbar .nav-link:hover {
+    color: #35b3ee;
+}
+.student-active-link {
+    color: #35b3ee !important;
+    border-bottom-color: #35b3ee;
+    font-weight: bold;
+}
+.student-navbar .nav-link:hover .student-nav-icon,
+.student-active-link .student-nav-icon {
+    filter: brightness(100%) opacity(1) drop-shadow(0 0 5px rgba(53,179,238,0.50));
+}
+/* For main dropdown hover: */
+.dropdown-menu-dark .dropdown-item:hover {
+    background-color: #35b3ee;
+    color: #121212;
+}

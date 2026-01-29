@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Head Portal - Manage Meetings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dept-dark-bg: #121217;
+            --dept-card-bg: #1c1c24;
+            --dept-primary: #38e4a9;
+            --dept-secondary: #8c52ff;
+            --dept-danger: #ff5757;
+            --dept-info: #35b3ee;
+            --dept-text: #e0e0e0;
+            --dept-subtext: #a0a0a0;
+            --dept-border: rgba(255, 255, 255, 0.08);
+            --dept-salary: #f5c71a;
+        }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--dept-dark-bg); color: var(--dept-text);}
+        .container-fluid { padding: 30px 40px; }
+        .portal-header { background-color: var(--dept-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--dept-border);}
+        .secondary-nav { background-color: var(--dept-card-bg); padding: 0 40px; border-bottom: 1px solid var(--dept-border); margin-bottom: 30px;}
+        .nav-item-link { color: var(--dept-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+        .nav-item-link.active-tab { color: var(--dept-primary); border-bottom: 3px solid var(--dept-primary); background-color: var(--dept-dark-bg);}
+        .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;}
+        .page-header-action h1 { font-size: 1.8rem; font-weight: 600;}
+        .btn-schedule-meeting { background-color: var(--dept-primary); color: var(--dept-dark-bg); font-weight: 600; border: none; padding: 10px 20px; border-radius: 6px;}
+        .meeting-table-container { background-color: var(--dept-card-bg); border-radius: 8px; overflow-x: auto; border: 1px solid var(--dept-border);}
+        .meeting-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 900px;}
+        .meeting-table th { color: var(--dept-subtext); font-weight: 500; font-size: 0.95rem; padding: 15px 20px; border-bottom: 1px solid var(--dept-border); text-align: left;}
+        .meeting-table td { padding: 12px 20px; font-size: 0.95rem; border-bottom: 1px solid var(--dept-border); vertical-align: middle;}
+        .meeting-table tbody tr:last-child td { border-bottom: none;}
+        .type-badge { font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 4px;}
+        .type-interview { background-color: var(--dept-secondary); color: white;}
+        .type-mentorship { background-color: var(--dept-info); color: white;}
+        .type-counseling { background-color: var(--dept-primary); color: var(--dept-dark-bg);}
+        .type-preplacement { background-color: var(--dept-info); color: white;}
+        .status-badge { font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 4px;}
+        .status-confirmed { background-color: var(--dept-primary); color: var(--dept-dark-bg);}
+        .status-pending { background-color: var(--dept-salary); color: var(--dept-dark-bg);}
+        .status-cancelled { background-color: var(--dept-danger); color: white;}
+        .actions-col button { background: none; border: none; color: var(--dept-subtext); font-size: 1.1rem; padding: 0 5px;}
+        .btn-start-meeting { color: var(--dept-info); font-weight:600; border:none; background:none; font-size:.97rem; padding:4px 0 4px 10px;}
+        .btn-start-meeting:hover {color: var(--dept-primary);}
+        .modal-content { background-color: var(--dept-card-bg); color: var(--dept-text); border: 1px solid var(--dept-border); border-radius: 8px;}
+        .form-control, .form-select { background-color: var(--dept-dark-bg); border: 1px solid var(--dept-border); color: var(--dept-text); padding: 10px 15px; border-radius: 6px;}
+        .btn-modal-primary { background-color: var(--dept-primary); color: var(--dept-dark-bg); font-weight: 600;}
+        .btn-modal-cancel { background-color: var(--dept-dark-bg); color: var(--dept-subtext); border: 1px solid var(--dept-subtext);}
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--dept-secondary); margin-left: 8px;}
+        .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center;}
+    </style>
+</head>
+<body>
+<div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <span class="portal-name">Institute Nexus</span>
+        <span class="portal-subtext">Dept. Head Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+        <span class="me-3">Dr. Amit Kumar</span>
+        <div class="user-avatar" style="background-color: var(--dept-secondary);"></div>
+        <a href="index.html" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+</div>
+<div class="secondary-nav">
+    <div class="d-flex">
+        <a href="/placement.html" class="nav-item-link">Certificates</a>
+        <a href="/placement_notice.html" class="nav-item-link">Notices</a>
+        <a href="/placement_place.html" class="nav-item-link">Placements</a>
+        <a href="/placement_meet.html" class="nav-item-link active-tab">Meetings</a>
+        <a href="/placement_stude.html" class="nav-item-link">Students</a>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="page-header-action">
+        <h1>Meeting Management</h1>
+        <button class="btn-schedule-meeting" data-bs-toggle="modal" data-bs-target="#scheduleMeetingModal">
+            <i class="bi bi-calendar-plus"></i> Schedule Meeting
+        </button>
+    </div>
+    <div class="meeting-table-container">
+        <table class="meeting-table">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Date</th>
+                    <th style="width: 15%;">Time</th>
+                    <th style="width: 25%;">Participant</th>
+                    <th style="width: 15%;">Type</th>
+                    <th style="width: 10%;">Status</th>
+                    <th style="width: 20%;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="meetingsTable"></tbody>
+        </table>
+    </div>
+</div>
+<!-- Schedule Meeting Modal -->
+<div class="modal fade" id="scheduleMeetingModal" tabindex="-1" aria-labelledby="scheduleMeetingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="scheduleMeetingForm" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="scheduleMeetingModalLabel">Schedule New Meeting</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3"><label for="participant" class="form-label">Participant</label><input type="text" class="form-control" id="participant" required></div>
+                <div class="mb-3"><label for="meetingType" class="form-label">Meeting Type</label>
+                    <select class="form-select" id="meetingType">
+                        <option>Interview</option>
+                        <option>Mentorship</option>
+                        <option>Counseling</option>
+                        <option>Pre-Placement Talk</option>
+                    </select>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6"><label for="meetingDate" class="form-label">Date</label><input type="date" class="form-control" id="meetingDate" required></div>
+                    <div class="col-6"><label for="meetingTime" class="form-label">Time</label><input type="time" class="form-control" id="meetingTime" required></div>
+                </div>
+                <div class="mb-3"><label for="meetingPurpose" class="form-label">Purpose/Notes</label><textarea class="form-control" id="meetingPurpose" rows="2"></textarea></div>
+                <div class="mb-3"><label for="meetingStatus" class="form-label">Status</label>
+                    <select class="form-select" id="meetingStatus">
+                        <option>Confirmed</option>
+                        <option>Pending</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-modal-cancel" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-modal-primary">Schedule</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Details Modal -->
+<div class="modal fade" id="meetingDetailsModal" tabindex="-1" aria-labelledby="meetingDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" id="detailsModalContent"></div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const STORAGE_KEY = "placement_meetings_list";
+function makeID() { return "_" + Math.random().toString(36).slice(2,10)+Date.now(); }
+function formatDate(str) {
+    if (!str) return "";
+    try { return new Date(str).toLocaleDateString(undefined, {year: "numeric", month: "short", day: "numeric"}); }
+    catch { return str; }
+}
+function formatTime(str) {
+    if (!str) return "";
+    try { 
+        const [h, m] = str.split(":");
+        const date = new Date();
+        date.setHours(+h, +m);
+        return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    } catch { return str; }
+}
+// 20 demo meetings
+const DEMO_MEETINGS = [
+  {id: makeID(), date:"2025-11-05", time:"10:00", participant:"Priya Sharma (Google)", type:"Interview", status:"Confirmed", purpose:"Technical interview - SDE, DS/Algo"},
+  {id: makeID(), date:"2025-11-06", time:"14:30", participant:"Rohan Malhotra (Faculty)", type:"Mentorship", status:"Confirmed", purpose:"Career counseling"},
+  {id: makeID(), date:"2025-11-10", time:"13:00", participant:"Ananya Patel (TCS)", type:"Interview", status:"Pending", purpose:"HR discussion round"},
+  {id: makeID(), date:"2025-11-08", time:"16:00", participant:"Prof. Swati Singhania", type:"Counseling", status:"Confirmed", purpose:"Exam stress relief session"},
+  {id: makeID(), date:"2025-11-04", time:"15:15", participant:"Siddharth Kapoor (HR, Amazon)", type:"Pre-Placement Talk", status:"Confirmed", purpose:"Amazon student Q&A"},
+  {id: makeID(), date:"2025-11-09", time:"11:45", participant:"Meena Agarwal (Parent)", type:"Counseling", status:"Pending", purpose:"Parents meet for career overview"},
+  {id: makeID(), date:"2025-11-07", time:"09:00", participant:"Sarthak Jain (Student)", type:"Mentorship", status:"Confirmed", purpose:"GATE Aspirant guidance"},
+  {id: makeID(), date:"2025-11-11", time:"12:30", participant:"Mahesh Patel (Infosys)", type:"Interview", status:"Confirmed", purpose:"System design test"},
+  {id: makeID(), date:"2025-11-12", time:"15:00", participant:"PR Team (Campus)", type:"Pre-Placement Talk", status:"Pending", purpose:"Placement orientation"},
+  {id: makeID(), date:"2025-11-13", time:"10:15", participant:"Alok Mishra (Alumnus)", type:"Mentorship", status:"Confirmed", purpose:"Alumni feedback chat"},
+  {id: makeID(), date:"2025-11-14", time:"17:00", participant:"Divya Sharma (HR)", type:"Interview", status:"Pending", purpose:"Final round discussion"},
+  {id: makeID(), date:"2025-11-15", time:"14:00", participant:"Santosh Yadav (Student)", type:"Mentorship", status:"Confirmed", purpose:"Research/Project advice"},
+  {id: makeID(), date:"2025-11-09", time:"11:00", participant:"Dr. Vijay Kumar", type:"Counseling", status:"Confirmed", purpose:"Mental health check-in"},
+  {id: makeID(), date:"2025-11-16", time:"10:00", participant:"Ritika Verma (Google)", type:"Interview", status:"Pending", purpose:"Onsite coding interview"},
+  {id: makeID(), date:"2025-11-17", time:"09:30", participant:"Amit Kumar (Mentor)", type:"Mentorship", status:"Confirmed", purpose:"Resume review"},
+  {id: makeID(), date:"2025-11-18", time:"11:30", participant:"Preeti Dubey (Wipro)", type:"Interview", status:"Pending", purpose:"Wipro HR Q&A"},
+  {id: makeID(), date:"2025-11-19", time:"13:45", participant:"Alumni Panel", type:"Mentorship", status:"Confirmed", purpose:"Mock interviews"},
+  {id: makeID(), date:"2025-11-20", time:"15:20", participant:"Raghuveer (TPO)", type:"Mentorship", status:"Confirmed", purpose:"Resume/LinkedIn review"},
+  {id: makeID(), date:"2025-11-21", time:"18:00", participant:"Akshay Mehta (HR, Flipkart)", type:"Interview", status:"Confirmed", purpose:"Tech + HR discussion"},
+  {id: makeID(), date:"2025-11-22", time:"12:00", participant:"Shalini Gupta (Parent)", type:"Counseling", status:"Pending", purpose:"Parent-student meeting"}
+];
+function loadMeetings() {
+    let arr;
+    try {
+        arr = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!Array.isArray(arr) || arr.length === 0) {
+            arr = [...DEMO_MEETINGS];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        }
+    } catch {
+        arr = [...DEMO_MEETINGS];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+    return arr;
+}
+function saveMeetings(arr) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+function typeBadge(type) {
+    if(type==="Interview") return `<span class="type-badge type-interview">Interview</span>`;
+    if(type==="Mentorship") return `<span class="type-badge type-mentorship">Mentorship</span>`;
+    if(type==="Counseling") return `<span class="type-badge type-counseling">Counseling</span>`;
+    if(type==="Pre-Placement Talk") return `<span class="type-badge type-preplacement">Pre-Placement Talk</span>`;
+    return "";
+}
+function statusBadge(status) {
+    if(status==="Confirmed") return `<span class="status-badge status-confirmed">Confirmed</span>`;
+    if(status==="Pending") return `<span class="status-badge status-pending" style="background-color: #f5c71a;">Pending</span>`;
+    if(status==="Cancelled") return `<span class="status-badge status-cancelled">Cancelled</span>`;
+    return "";
+}
+function renderMeetings() {
+    const tbody = document.getElementById("meetingsTable");
+    const meetings = loadMeetings();
+    tbody.innerHTML = "";
+    meetings.forEach(meeting => {
+        tbody.innerHTML +=
+        `<tr>
+            <td>${formatDate(meeting.date)}</td>
+            <td>${formatTime(meeting.time)}</td>
+            <td>${meeting.participant}</td>
+            <td>${typeBadge(meeting.type)}</td>
+            <td>${statusBadge(meeting.status)}</td>
+            <td class="actions-col">
+                <button title="Edit" onclick="editMeeting('${meeting.id}')"><i class="bi bi-pencil"></i></button>
+                <button title="Delete" onclick="deleteMeeting('${meeting.id}')"><i class="bi bi-x-circle" style="color: var(--dept-danger);"></i></button>
+                <button title="Details" onclick="viewMeeting('${meeting.id}')"><i class="bi bi-info-circle" style="color: var(--dept-info);"></i></button>
+                <button class="btn-start-meeting" onclick="startMeeting('${meeting.id}')"><i class="bi bi-camera-video"></i> Start</button>
+            </td>
+        </tr>`;
+    });
+}
+function resetForm(){
+    document.getElementById("participant").value = "";
+    document.getElementById("meetingType").selectedIndex = 0;
+    document.getElementById("meetingDate").value = "";
+    document.getElementById("meetingTime").value = "";
+    document.getElementById("meetingPurpose").value = "";
+    document.getElementById("meetingStatus").selectedIndex = 0;
+}
+document.getElementById("scheduleMeetingForm").onsubmit = function(e) {
+    e.preventDefault();
+    let mtgs = loadMeetings();
+    mtgs.unshift({
+        id: makeID(),
+        date: document.getElementById("meetingDate").value,
+        time: document.getElementById("meetingTime").value,
+        participant: document.getElementById("participant").value.trim(),
+        type: document.getElementById("meetingType").value,
+        status: document.getElementById("meetingStatus").value,
+        purpose: document.getElementById("meetingPurpose").value
+    });
+    saveMeetings(mtgs);
+    resetForm();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("scheduleMeetingModal")).hide();
+    renderMeetings();
+};
+window.editMeeting = function(id){
+    let mtgs = loadMeetings();
+    let mtg = mtgs.find(m => m.id === id);
+    if(!mtg) return;
+    document.getElementById("participant").value = mtg.participant;
+    document.getElementById("meetingType").value = mtg.type;
+    document.getElementById("meetingDate").value = mtg.date;
+    document.getElementById("meetingTime").value = mtg.time;
+    document.getElementById("meetingPurpose").value = mtg.purpose;
+    document.getElementById("meetingStatus").value = mtg.status;
+    // Delete old then resubmit creates a new meeting (simulate 'edit')
+    deleteMeeting(id, false);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("scheduleMeetingModal")).show();
+};
+window.deleteMeeting = function(id, rerender=true){
+    let mtgs = loadMeetings();
+    mtgs = mtgs.filter(m => m.id !== id);
+    saveMeetings(mtgs);
+    if(rerender) renderMeetings();
+};
+window.viewMeeting = function(id){
+    let mtgs = loadMeetings();
+    let mtg = mtgs.find(m => m.id === id);
+    if(!mtg) return;
+    document.getElementById("detailsModalContent").innerHTML =
+        `<div class="modal-header">
+            <h5 class="modal-title">Meeting Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <div><b>Date:</b> ${formatDate(mtg.date)}</div>
+            <div><b>Time:</b> ${formatTime(mtg.time)}</div>
+            <div><b>Participant:</b> ${mtg.participant}</div>
+            <div><b>Type:</b> ${mtg.type}</div>
+            <div><b>Status:</b> ${mtg.status}</div>
+            <div><b>Purpose/Notes:</b> <br>${mtg.purpose || "-"}</div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>`;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("meetingDetailsModal")).show();
+};
+window.startMeeting = function(id){
+    // Here you can integrate actual video calls/links
+    alert('Starting meeting: ' + id + '\n(This should start a video call or load the meeting URL.)');
+};
+window.onload = renderMeetings;
+</script>
+</body>
+</html>

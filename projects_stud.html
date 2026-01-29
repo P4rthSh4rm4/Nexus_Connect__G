@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Projects</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --student-dark-bg: #121217;
+      --student-card-bg: #1c1c24;
+      --student-header-bg: #1c1c24;
+      --student-primary: #38e4a9;
+      --student-secondary: #8c52ff;
+      --student-info: #35b3ee;
+      --student-text: #e0e0e0;
+      --student-subtext: #a0a0a0;
+      --student-border: rgba(255,255,255,0.08);
+      --student-badge-icon: #f5c71a;
+      --student-yellow:#ffd140;
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--student-dark-bg); color: var(--student-text);}
+    .container-fluid { padding: 30px 40px;}
+    .portal-header { background-color: var(--student-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--student-border);}
+    .portal-header .logo-icon { font-size: 1.5rem; color: var(--student-primary);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--student-text);}
+    .portal-header .portal-subtext { color: var(--student-subtext); font-size: 0.8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--student-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--student-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--student-primary);}
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .secondary-nav { background-color: var(--student-card-bg); padding: 0 40px; border-bottom: 1px solid var(--student-border);}
+    .nav-item-link { color: var(--student-subtext); font-weight: 500; padding: 15px 20px; transition: color 0.2s, background-color 0.2s; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link:hover { color: var(--student-text);}
+    .nav-item-link.active-tab { color: var(--student-primary); border-bottom: 3px solid var(--student-primary); background-color: var(--student-dark-bg);}
+    .project-board-header-row { display: flex; justify-content: space-between; align-items: center;}
+    .project-board-header { padding: 30px 0 20px; margin-bottom: 20px;}
+    .project-board-header h1 { font-size: 1.8rem; font-weight: 600; color: var(--student-text);}
+    .project-board-header p { color: var(--student-subtext); font-size: 1rem;}
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .upload-btn {
+      background: var(--student-primary);
+      color: var(--student-dark-bg);
+      padding: 10px 22px;
+      font-size: 1.03rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      box-shadow: 0 2px 16px rgba(56,228,169,0.13);
+      transition: background .17s, color .17s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .upload-btn:hover { background: var(--student-secondary); color: #fff; }
+    .project-section-title { font-size: 1.33rem; font-weight: 600; color: var(--student-text); margin: 34px 0 20px 0; letter-spacing:.01em;}
+    .project-card { background-color: var(--student-card-bg); border: 1px solid var(--student-border); border-radius: 8px; padding: 25px; height: 100%; display: flex; flex-direction: column; position: relative;}
+    .project-icon { font-size: 2rem; color: var(--student-primary); position: absolute; top: 25px; left: 25px; background-color: rgba(56, 228, 169, 0.1); padding: 5px 10px; border-radius: 4px;}
+    .project-title { font-weight: 700; font-size: 1.4rem; line-height: 1.3; padding-top: 25px; margin-top: 50px; margin-bottom: 10px; color: var(--student-primary);}
+    .project-title-link { color: var(--student-primary); text-decoration: none; transition: color 0.17s; }
+    .project-title-link:hover { color: #52ffa8; text-decoration: underline;}
+    .project-description { color: var(--student-subtext); font-size: 0.9rem; line-height: 1.5; flex-grow: 1; margin-bottom: 20px;}
+    .project-status { position: absolute; top: 25px; right: 25px; font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; white-space: nowrap;}
+    .status-ongoing { background-color: var(--student-secondary); color: white;}
+    .status-completed { background-color: var(--student-primary); color: var(--student-dark-bg);}
+    .status-upcoming { background-color: var(--student-info); color: white;}
+    .status-verification { background-color: var(--student-yellow); color: #473b06;}
+    .credit-points {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--student-primary);
+      background: rgba(56,228,169, 0.19);
+      border-radius: 8px;
+      padding: 4px 20px 4px 14px;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--student-primary);
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .credit-points i { color: #f5c71a; font-size: 1rem; margin-right: 3px;}
+    .tech-tag { font-size: 0.7rem; font-weight: 500; padding: 3px 8px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.05); color: var(--student-subtext); margin-right: 5px; white-space: nowrap;}
+    .project-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px dashed var(--student-border); font-size: 0.85rem; color: var(--student-subtext);}
+    .project-footer i { margin-right: 5px; color: var(--student-primary);}
+    .project-date i { color: var(--student-info);}
+    .btn-submit { width: 100%; background-color: var(--student-primary); color: var(--student-dark-bg); font-weight: 700; padding: 12px; border-radius: 6px; margin-top: 12px; text-decoration: none; text-align: center; border: none; transition: background-color 0.17s;}
+    .btn-submit:hover { background-color: #2fb885; color: var(--student-dark-bg);}
+    .upload-modal-card { background: #191922; border-radius: 22px; box-shadow: 0 6px 38px 0 rgba(56,228,169,0.10),0 1.5px 4px 0 rgba(50,70,90,0.14); min-width: 350px; max-width: 420px; width:100%; margin:0 auto;}
+    .upload-card-inner { overflow-y: auto; max-height: 83vh;}
+    .custom-input { background: #191924; border: 2px solid var(--student-border); color: #fff; font-weight: 500; border-radius: 10px; transition: border-color 0.2s; font-size: 1rem;}
+    .custom-input:focus { border-color: #38e4a9; background: #191924; outline: none; color: #fff;}
+    .upload-btn-big { background: #38e4a9; color: #111; font-weight: 700; font-size: 1.11rem; height: 48px; border-radius: 12px; box-shadow: 0 1.5px 6px rgba(56,228,169,0.09); border:none; margin-bottom: 0; margin-top:.5rem; transition:.16s; }
+    .upload-btn-big:hover { background: #27ca95;color:#fff; }
+    @media (max-width:900px){
+      .project-board-header-row { flex-direction: column; align-items: flex-start; gap:10px;}
+    }
+    @media (max-width:570px){
+      .upload-modal-card { min-width: 100vw; max-width: 100vw; border-radius:16px;}
+      .upload-card-inner { padding: 2.1rem 0.7rem !important }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-a-circle-fill logo-icon me-2"></i>
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Student Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Parth Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/student.html" class="nav-item-link">Notices</a>
+      <a href="/attendence_stud.html" class="nav-item-link" id="attendenceTab">Attendence</a>
+      <a href="/certi.html" class="nav-item-link">Certifications</a>
+      <a href="#" class="nav-item-link active-tab">Project</a>
+      <a href="/internships.html" class="nav-item-link">Internship</a>
+      <a href="/quiz.html" class="nav-item-link">Quiz</a>
+      <a href="/placement_stud.html" class="nav-item-link">Placements</a>
+      <a href="/leaderboard_stud.html" class="nav-item-link">Leaderboard</a>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row project-board-header project-board-header-row">
+      <div style="display: inline-block; width:fit-content;">
+        <h1>Projects</h1>
+        <p>Manage and track your academic and personal projects</p>
+      </div>
+      <div style="display: inline-block; width:fit-content;">
+        <button class="upload-btn" type="button" data-bs-toggle="modal" data-bs-target="#uploadProjectModal">
+          <i class="bi bi-cloud-upload"></i> Upload Project
+        </button>
+      </div>
+    </div>
+    <!-- Ongoing/Upcoming/Completed Projects (static/demo) -->
+    <div class="row g-4" id="projectMainSection">
+      <div class="col-lg-6 col-md-12">
+        <div class="project-card">
+          <div class="project-icon"><i class="bi bi-code-slash"></i></div>
+          <span class="project-status status-ongoing">Ongoing</span>
+          <h3 class="project-title">
+            <a class="project-title-link" href="https://github.com/Shopify/polaris" target="_blank" rel="noopener">
+              E-Commerce Platform Development
+            </a>
+          </h3>
+          <p class="project-description">Full-stack e-commerce application with payment integration, user authentication, and admin dashboard.</p>
+          <div>
+            <span class="tech-tag">React</span>
+            <span class="tech-tag">Node.js</span>
+            <span class="tech-tag">MongoDB</span>
+            <span class="tech-tag">Stripe</span>
+          </div>
+          <div class="project-footer mt-3">
+            <div class="project-members"><i class="bi bi-people-fill"></i> 4 members</div>
+            <div class="project-date"><i class="bi bi-calendar-check"></i> November 15, 2025</div>
+          </div>
+          <a href="https://forms.gle/MHUsk3gC2NxjQejW7" target="_blank" rel="noopener" class="btn-submit">Submit as Completed</a>
+        </div>
+      </div>
+      <div class="col-lg-6 col-md-12">
+        <div class="project-card">
+          <div class="project-icon"><i class="bi bi-code-slash"></i></div>
+          <span class="credit-points"><i class="bi bi-coin"></i>120 pts</span>
+          <h3 class="project-title">
+            <a class="project-title-link" href="https://huggingface.co/spaces/yuntian-deng/ChatGPT" target="_blank" rel="noopener">
+              AI-Powered Chatbot
+            </a>
+          </h3>
+          <p class="project-description">Natural language processing chatbot for customer service automation using machine learning.</p>
+          <div>
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">TensorFlow</span>
+            <span class="tech-tag">Flask</span>
+            <span class="tech-tag">NLP</span>
+          </div>
+          <div class="project-footer mt-3">
+            <div class="project-members"><i class="bi bi-people-fill"></i> 3 members</div>
+            <div class="project-date"><i class="bi bi-calendar-check"></i> Completed</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 col-md-12">
+        <div class="project-card">
+          <div class="project-icon"><i class="bi bi-code-slash"></i></div>
+          <span class="project-status status-ongoing">Ongoing</span>
+          <h3 class="project-title">
+            <a class="project-title-link" href="https://github.com/openmhealth/shimmer" target="_blank" rel="noopener">
+              Mobile Health App
+            </a>
+          </h3>
+          <p class="project-description">Cross-platform mobile application for health tracking, appointment scheduling, and telemedicine.</p>
+          <div>
+            <span class="tech-tag">React Native</span>
+            <span class="tech-tag">Firebase</span>
+            <span class="tech-tag">Redux</span>
+          </div>
+          <div class="project-footer mt-3">
+            <div class="project-members"><i class="bi bi-people-fill"></i> 5 members</div>
+            <div class="project-date"><i class="bi bi-calendar-check"></i> December 10, 2025</div>
+          </div>
+          <a href="https://forms.gle/MHUsk3gC2NxjQejW7" target="_blank" rel="noopener" class="btn-submit">Submit as Completed</a>
+        </div>
+      </div>
+      <div class="col-lg-6 col-md-12">
+        <div class="project-card">
+          <div class="project-icon"><i class="bi bi-code-slash"></i></div>
+          <span class="project-status status-upcoming">Upcoming</span>
+          <h3 class="project-title">
+            <a class="project-title-link" href="https://github.com/berniceufema/IoT-Smart-Home-System" target="_blank" rel="noopener">
+              IoT Smart Home System
+            </a>
+          </h3>
+          <p class="project-description">Internet of Things project for home automation with sensor integration and mobile control.</p>
+          <div>
+            <span class="tech-tag">Arduino</span>
+            <span class="tech-tag">Raspberry Pi</span>
+            <span class="tech-tag">MQTT</span>
+            <span class="tech-tag">React</span>
+          </div>
+          <div class="project-footer mt-3">
+            <div class="project-members"><i class="bi bi-people-fill"></i> 4 members</div>
+            <div class="project-date"><i class="bi bi-calendar-check"></i> January 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Pending Verification (uploads) -->
+    <div class="row"><div class="col-12"><h2 class="project-section-title">Pending Verification</h2></div></div>
+    <div class="row g-4" id="pendingProjectSection">
+      <div class="col-lg-6 col-md-12">
+        <div class="project-card">
+          <div class="project-icon"><i class="bi bi-code-slash"></i></div>
+          <span class="project-status status-verification"><i class="bi bi-hourglass-split"></i>Pending Verification</span>
+          <h3 class="project-title">Data Visualization Dashboard</h3>
+          <p class="project-description">Interactive dashboard for real-time analytics on business metrics using Plotly Dash. Project submitted and under faculty review for final credit and showcase approval.</p>
+          <div>
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">Dash</span>
+            <span class="tech-tag">Plotly</span>
+            <span class="tech-tag">Heroku</span>
+          </div>
+          <div class="project-footer mt-3">
+            <div class="project-members"><i class="bi bi-people-fill"></i> 2 members</div>
+            <div class="project-date"><i class="bi bi-calendar-check"></i> October 2025</div>
+          </div>
+        </div>
+      </div>
+      <!-- User-upload projects will be dynamically injected here -->
+    </div>
+  </div>
+  <!-- Modal: Upload Project -->
+  <div class="modal fade" id="uploadProjectModal" tabindex="-1" aria-labelledby="uploadProjectModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content upload-modal-card" style="border:none;">
+        <div class="modal-body p-0">
+          <form autocomplete="off" id="uploadProjectForm">
+            <div class="upload-card-inner p-4 p-md-5">
+              <div class="text-center mb-4">
+                <div style="font-size:2rem;font-weight:700;letter-spacing:2px;color:#fff;">
+                  <i class="bi bi-cloud-arrow-up-fill" style="color:#38e4a9;margin-bottom:3px;"></i>
+                  Upload Project
+                </div>
+                <div style="color:var(--student-subtext);font-size:1rem;font-weight:500;letter-spacing:.02em;">
+                  Submit a new academic or personal project
+                </div>
+              </div>
+              <div class="form-group mb-3 text-start">
+                <label for="projTitle" class="form-label">Project Title</label>
+                <input type="text" class="form-control custom-input" id="projTitle" placeholder="Project Title" required>
+              </div>
+              <div class="form-group mb-3 text-start">
+                <label for="projType" class="form-label">Project Type</label>
+                <select class="form-select custom-input" id="projType" required>
+                  <option value="">Select type...</option>
+                  <option value="ongoing">Ongoing</option>
+                  <option value="completed">Completed</option>
+                  <option value="upcoming">Upcoming</option>
+                </select>
+              </div>
+              <div class="form-group mb-3 text-start">
+                <label for="projDesc" class="form-label">Description</label>
+                <textarea class="form-control custom-input" id="projDesc" rows="3" required></textarea>
+              </div>
+              <div class="form-group mb-3 text-start">
+                <label for="projStack" class="form-label">Technology Stack</label>
+                <input type="text" class="form-control custom-input" id="projStack" placeholder="E.g. React, Node.js, MongoDB" required>
+              </div>
+              <div class="form-group mb-3 text-start">
+                <label for="projFile" class="form-label">Project Files/Link</label>
+                <input type="file" class="form-control custom-input" id="projFile" required>
+              </div>
+              <button type="submit" class="btn btn-block btn-success w-100 upload-btn-big">
+                  <i class="bi bi-cloud-arrow-up"></i> Upload
+              </button>
+              <div class="text-center mt-3">
+                <button type="button" class="btn btn-link" data-bs-dismiss="modal" style="color:#38e4a9;font-weight:600;text-decoration:none;">
+                  <i class="bi bi-x-lg"></i> Cancel
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+const STORAGE_KEY = "student_pending_projects";
+function getStoredPending() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]; }catch{return[];} }
+function storePending(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+function renderPendingProjects() {
+  const cont = document.getElementById('pendingProjectSection');
+  let html = `
+      <div class="col-lg-6 col-md-12">
+        <div class="project-card">
+          <div class="project-icon"><i class="bi bi-code-slash"></i></div>
+          <span class="project-status status-verification"><i class="bi bi-hourglass-split"></i>Pending Verification</span>
+          <h3 class="project-title">Data Visualization Dashboard</h3>
+          <p class="project-description">Interactive dashboard for real-time analytics on business metrics using Plotly Dash. Project submitted and under faculty review for final credit and showcase approval.</p>
+          <div>
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">Dash</span>
+            <span class="tech-tag">Plotly</span>
+            <span class="tech-tag">Heroku</span>
+          </div>
+          <div class="project-footer mt-3">
+            <div class="project-members"><i class="bi bi-people-fill"></i> 2 members</div>
+            <div class="project-date"><i class="bi bi-calendar-check"></i> October 2025</div>
+          </div>
+        </div>
+      </div>
+  `;
+  let projects = getStoredPending();
+  for(const p of projects) {
+    let techTags = (p.stack||"").split(/,|;/g).map(v=>v.trim()).filter(Boolean).map(t=>`<span class="tech-tag">${t}</span>`).join('');
+    html += `
+      <div class="col-lg-6 col-md-12">
+        <div class="project-card">
+          <div class="project-icon"><i class="bi bi-code-slash"></i></div>
+          <span class="project-status status-verification"><i class="bi bi-hourglass-split"></i>Pending Verification</span>
+          <h3 class="project-title">${p.title}</h3>
+          <p class="project-description">${p.desc}</p>
+          <div>${techTags}</div>
+          <div class="project-footer mt-3">
+            <div class="project-members"><i class="bi bi-people-fill"></i> ${p.members||"N/A"}</div>
+            <div class="project-date"><i class="bi bi-calendar-check"></i> ${p.date||""}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  cont.innerHTML = html;
+}
+document.getElementById('uploadProjectForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  let title = document.getElementById('projTitle').value.trim();
+  let type = document.getElementById('projType').value;
+  let desc = document.getElementById('projDesc').value.trim();
+  let stack = document.getElementById('projStack').value;
+  let file = document.getElementById('projFile').files[0];
+  let date = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const project = {
+    title, type, desc, stack, date, members: "You"
+  };
+  let arr = getStoredPending();
+  arr.push(project);
+  storePending(arr);
+  renderPendingProjects();
+  const modal = bootstrap.Modal.getInstance(document.getElementById('uploadProjectModal'));
+  if(modal) modal.hide();
+  document.getElementById('projTitle').value = "";
+  document.getElementById('projType').value = "";
+  document.getElementById('projDesc').value = "";
+  document.getElementById('projStack').value = "";
+  document.getElementById('projFile').value = "";
+});
+window.addEventListener('DOMContentLoaded', function(){ renderPendingProjects(); });
+  </script>
+</body>
+</html>

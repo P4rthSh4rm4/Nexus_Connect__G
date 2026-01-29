@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal - Manage Projects</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teacher-dark-bg: #121217;
+      --teacher-card-bg: #1c1c24;
+      --teacher-primary: #38e4a9;
+      --teacher-secondary: #8c52ff;
+      --teacher-danger: #ff5757;
+      --teacher-info: #35b3ee;
+      --teacher-text: #e0e0e0;
+      --teacher-subtext: #a0a0a0;
+      --teacher-border: rgba(255, 255, 255, 0.08);
+      --teacher-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      --tag-completed-bg: var(--teacher-primary);
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--teacher-dark-bg); color: var(--teacher-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--teacher-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--teacher-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--teacher-text);}
+    .portal-header .portal-subtext { color: var(--teacher-subtext); font-size: .8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--teacher-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--teacher-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--teacher-primary);}
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .secondary-nav { background-color: var(--teacher-card-bg); padding: 0 40px; border-bottom: 1px solid var(--teacher-border); margin-bottom: 30px;}
+    .nav-item-link { color: var(--teacher-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link.active-tab { color: var(--teacher-primary); border-bottom: 3px solid var(--teacher-primary); background-color: var(--teacher-dark-bg);}
+    .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid var(--teacher-border);}
+    .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+    .btn-add-project { background-color: var(--teacher-primary); color: var(--teacher-dark-bg); font-weight: 600; border: none; padding: 10px 20px; border-radius: 6px; transition: background-color 0.2s;}
+    .btn-add-project i { margin-right: 8px; }
+    .btn-add-project:hover { background-color: var(--teacher-secondary);}
+    .section-title { font-size: 1.35rem; color: var(--teacher-info); font-weight:700; margin:36px 0 19px 0;}
+    .project-card { background-color: var(--teacher-card-bg); border: 1px solid var(--teacher-border); border-radius: 8px; padding: 25px; position:relative; min-height:170px; box-shadow: var(--teacher-shadow); transition:.13s;}
+    .project-card:hover {transform:scale(1.02);}
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .project-status-tag {font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; position: absolute; top: 20px; left: 20px;}
+    .tag-ongoing { background-color: var(--teacher-secondary); color: white; }
+    .tag-completed { background-color: var(--tag-completed-bg); color: var(--teacher-dark-bg); }
+    .project-view-btn { position: absolute; top: 20px; right: 20px; background: var(--teacher-info); color:#fff; font-weight:700; border:none; font-size:1rem; border-radius:7px; padding:6px 21px; box-shadow:0 2px 9px #35b3ee38; transition:.12s;}
+    .project-view-btn:hover { background: var(--teacher-primary); color:#101217;}
+    .project-title { font-weight: 700; font-size: 1.31rem; line-height:1.25;margin-top:40px;}
+    .project-description { color: var(--teacher-subtext); font-size: 0.95rem; margin-bottom: 11px;margin-top:5px;}
+    .project-footer { margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--teacher-border); font-size: 0.9rem; color: var(--teacher-text);}
+    .project-footer span { color: var(--teacher-subtext);}
+    .project-tech-tag { font-size: 0.75rem; font-weight: 500; padding: 4px 8px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.1); color: var(--teacher-text); margin-right: 8px; display: inline-block;}
+    .project-points {font-size:1.1rem;font-weight:800;color:var(--teacher-secondary);margin-top:9px;}
+    .project-rejected { border-color: var(--teacher-danger); box-shadow: 0 4px 12px #ff575733;}
+    .project-reason {color:var(--teacher-danger);font-size:.99rem;margin-top:8px;}
+    .modal-content { background-color: var(--teacher-card-bg); color: var(--teacher-text); border-radius:8px;}
+    .modal-header { border-bottom: 1px solid var(--teacher-border); position:relative; }
+    .modal-title { font-size: 1.3rem; font-weight: 600; }
+    .modal-body { padding: 20px;}
+    .btn-close { filter: invert(1); position: absolute; right: 15px; top: 15px; opacity: 0.8; background: none; border: none; font-size: 1.2rem;}
+    .modal-detail-item { margin-bottom: 10px; font-size: 1rem;}
+    .modal-detail-item strong { color: var(--teacher-subtext); display: inline-block; width: 80px;}
+    .modal-detail-item span { color: var(--teacher-text);}
+    .modal-project-team { margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--teacher-border); font-weight: 600; color: var(--teacher-text);}
+    .modal-project-team i { color: var(--teacher-primary); margin-right: 8px;}
+    .modal-project-points {margin-top:18px;}
+    .modal-row-actions { margin-top:26px;}
+    .modal-reject-area textarea {width:100%;height:43px;border-radius:7px;border:1px solid var(--teacher-danger);margin-top:8px;font-size:.97rem;}
+    .github-link-row {margin-top:16px;}
+    .github-btn {display:inline-block;background:var(--teacher-primary);color:#101217;font-weight:700;padding:7px 23px;font-size:1.06rem;border-radius:8px;text-decoration:none;border:none;transition:.14s;}
+    .github-btn:hover {background: var(--teacher-secondary);color:#fff;}
+    .github-btn[disabled], .github-btn.disabled {background:#222; color:#aaa; opacity:.6;pointer-events:none;}
+    @media (max-width: 800px) { .container-fluid { padding: 13px;}}
+    @media (max-width:540px) { .project-card,.modal-content{padding:10px;} }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Teacher Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Prof. Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/notice_teach.html" class="nav-item-link">Notices</a>
+      <a href="/attendence_teach.html" class="nav-item-link">Attendance</a>
+      <a href="/certi_teacher.html" class="nav-item-link">Certificates</a>
+      <a href="/project_teach.html" class="nav-item-link active-tab">Projects</a>
+      <a href="/internship_teach.html" class="nav-item-link">Internships</a>
+      <a href="/place_teach.html" class="nav-item-link">Placements</a>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="page-header-action">
+      <h1>Manage Projects</h1>
+    </div>
+    <div class="section-title">Pending Project Approval</div>
+    <div class="row g-4" id="pendingProjects"></div>
+    <div class="section-title">Approved Projects</div>
+    <div class="row g-4" id="approvedProjects"></div>
+    <div class="section-title">Rejected Projects</div>
+    <div class="row g-4" id="rejectedProjects"></div>
+  </div>
+  <!-- Modal: Project Details/Approve -->
+  <div class="modal fade" id="projectDetailsModal" tabindex="-1" aria-labelledby="projectDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="projectDetailsModalLabel"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x-lg"></i> 
+          </button>
+        </div>
+        <div class="modal-body" id="projectDetailBody"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = "teacherProjectsData";
+    const DEFAULT_DATA = {
+      pending: [
+        {
+          title:"E-Commerce Platform Development", description:"Full-stack e-commerce application with payment integration, user authentication, and admin dashboard.",
+          status:"Ongoing", team:["John Doe","Jane Smith","Alex King","Sara Lee"], deadline:"2025-11-15", tech:["React","Node.js","MongoDB","Stripe"], github:"https://github.com/shrine-com/ecomm-platform"
+        },
+        {
+          title:"AI-Powered Chatbot", description:"NLP chatbot for customer automation using ML.", status:"Ongoing",
+          team:["Mehul Anand","Kavya Nair","Sanya Verma"], deadline:"2025-11-20", tech:["Python","TensorFlow","NLP"], github:"https://github.com/mehulan97/ai-chatbot"
+        },
+        { title: "Flight Fare Prediction", description: "Predicting airfares using regression and time-series analysis for Indian airlines.", status: "Ongoing", team: ["Siddharth Sinha", "Rajeev Kumar"], deadline: "2025-12-01", tech: ["Python", "Pandas", "scikit-learn"], github:"https://github.com/sid-predict/flight-fare" },
+        { title: "Campus Food Ordering", description: "Web-based food delivery for campus cafes with live status.", status: "Ongoing", team: ["Ipshita Sen", "Arnav Roy"], deadline: "2025-12-05", tech: ["JavaScript", "Node", "MongoDB"], github:"" },
+        { title: "Smart Attendance QR", description: "Auto marking of attendance using QR code and geo spoof prevention.", status: "Ongoing", team: ["Shalini Gupta", "Reyan Singh"], deadline: "2025-12-07", tech: ["Flutter", "Firebase"], github:"https://github.com/shalini-2025/smart-attendance" },
+        { title: "IoT Home Automation", description: "Remotely control home appliances with phone and voice.", status: "Ongoing", team: ["Jashan Mehta", "Adil Khan", "Sharvi Bhatt"], deadline: "2025-12-13", tech: ["Arduino", "C++", "NodeMCU"], github:"https://github.com/jashanmehta/iot-home" },
+        { title: "College Event Booking Portal", description: "Event reservation web platform for campus use.", status: "Ongoing", team: ["Aarna Shah", "Tanay Ghosh"], deadline: "2025-12-18", tech: ["PHP", "MySQL", "Bootstrap"], github:"https://github.com/aarna-shah/event-portal" },
+        { title: "Merit Scholarship Tracker", description: "A portal to track scholarships and automate reminders.", status: "Ongoing", team: ["Rohan Basu"], deadline: "2026-01-03", tech: ["React", "Google API"], github:"https://github.com/rbasu/meritscholarship" },
+        { title: "Student Portfolio Generator", description: "Platform to auto-generate resume and portfolio sites.", status: "Ongoing", team: ["Simran Gill", "Rahul Mehta"], deadline: "2025-12-28", tech: ["Next.js", "Tailwind", "Markdown"], github:"https://github.com/simgill/portgen" },
+        { title: "Blockchain-based Voting", description: "Voting dApp for student elections with tamper-proof logs.", status: "Ongoing", team: ["Sudhanshu Rao", "Tara Menon"], deadline: "2026-01-10", tech: ["Solidity", "Web3.js"], github:"" }
+      ],
+      approved: [
+        { title: "Placement Analysis Dashboard", description: "Dashboard for batch-wise placement stats and insights.", status:"Completed", team:["Priya Sharma","Harshita Singh"], deadline:"2025-10-10", tech:["D3.js","Python","AWS"], points: 80, github:"https://github.com/priyasharma/placement-dashboard" },
+        { title: "Exam Malpractice Detector", description: "Computer vision for online exam proctoring and cheating alerts.", status:"Completed", team:["Aniket Ghosh"], deadline:"2025-09-30", tech:["OpenCV","Python"], points: 100, github:"https://github.com/aniketghosh/exam-malpractice-detector" }
+      ],
+      rejected: [
+        { title:"Online Hostel Query System", description:"Helpdesk/ticketing for hostel complaints and maintenance.", status:"Rejected", team:["Rachit Jain"], deadline:"2025-10-01", tech:["PHP","MySQL"], reason:"Not technically innovative.", github:"" }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({pending, approved, rejected}));
+    }
+    let {pending, approved, rejected} = loadData();
+    let currentProjectIdx = null;
+
+    function renderProjects() {
+      // Pending
+      const pend = document.getElementById("pendingProjects");
+      pend.innerHTML = "";
+      pending.forEach((p, idx)=>{
+        pend.innerHTML += `<div class="col-lg-6 col-md-12">
+          <div class="project-card">
+            <span class="project-status-tag tag-ongoing">${p.status}</span>
+            <button class="project-view-btn" onclick="viewProjectDetail(${idx},'pending')"><i class="bi bi-eye-fill"></i> Review</button>
+            <h3 class="project-title">${p.title}</h3>
+            <p class="project-description">${p.description}</p>
+            <div>${(p.tech||[]).map(t=>`<span class="project-tech-tag">${t}</span>`).join('')}</div>
+            <div class="project-footer">Team: ${p.team.length} | <span>Deadline: ${p.deadline}</span></div>
+          </div></div>`;
+      });
+      // Approved
+      const app = document.getElementById("approvedProjects");
+      app.innerHTML = "";
+      approved.forEach(p=>{
+        app.innerHTML += `<div class="col-lg-6 col-md-12">
+          <div class="project-card">
+            <span class="project-status-tag tag-completed">Approved</span>
+            <h3 class="project-title">${p.title}</h3>
+            <p class="project-description">${p.description}</p>
+            <div>${(p.tech||[]).map(t=>`<span class="project-tech-tag">${t}</span>`).join('')}</div>
+            <div class="project-footer">Team: ${p.team.length} | <span>Deadline: ${p.deadline}</span></div>
+            <div class="project-points"><i class="bi bi-star-fill"></i> Awarded Points: ${p.points||0}</div>
+          </div></div>`;
+      });
+      // Rejected
+      const rej = document.getElementById("rejectedProjects");
+      rej.innerHTML = "";
+      rejected.forEach(p=>{
+        rej.innerHTML += `<div class="col-lg-6 col-md-12">
+          <div class="project-card project-rejected">
+            <span class="project-status-tag tag-completed">Rejected</span>
+            <h3 class="project-title">${p.title}</h3>
+            <p class="project-description">${p.description}</p>
+            <div>${(p.tech||[]).map(t=>`<span class="project-tech-tag">${t}</span>`).join('')}</div>
+            <div class="project-footer">Team: ${p.team.length} | <span>Deadline: ${p.deadline}</span></div>
+            <div class="project-reason"><i class="bi bi-x-circle-fill"></i> ${p.reason||"Rejected by panel."}</div>
+          </div></div>`;
+      });
+    }
+
+    window.viewProjectDetail = function(idx, sec){
+      currentProjectIdx = {idx, sec};
+      let p = (sec==="pending"?pending:sec==="approved"?approved:rejected)[idx];
+      let members = (p.team||[]).join(", ")||"";
+      let tech = (p.tech||[]).join(", ");
+      // GitHub link row
+      let githubRow = `<div class="github-link-row">
+        <a href="${p.github||'#'}" target="_blank" class="github-btn${p.github && p.github.startsWith('http') ? '' : ' disabled'}" ${p.github && p.github.startsWith('http') ? '' : 'disabled'}>
+          <i class="bi bi-github"></i> ${p.github && p.github.startsWith('http') ? "GitHub Demo" : "No Demo Available"}
+        </a>
+      </div>`;
+      let pointsField = sec==="pending" ? `
+        <div class="modal-project-points">
+          <label for="assignProjectPoints"><b>Assign Points:</b></label>
+          <input id="assignProjectPoints" type="number" min="0" max="200" value="100" class="form-control" style="margin-top:7px;max-width:130px;" />
+        </div>` : "";
+      let actions = sec==="pending" ? `
+        <div class="modal-row-actions mt-3">
+          <button class="btn btn-success me-3" onclick="acceptProject()"><i class="bi bi-check-circle-fill"></i> Approve & Assign</button>
+          <button class="btn btn-danger" onclick="rejectProject()"><i class="bi bi-x-circle-fill"></i> Reject</button>
+        </div>
+        <div class="modal-reject-area mt-3">
+          <label for="projectRejectReason" style="color:var(--teacher-danger);font-weight:600;font-size:.95rem;">Reason for rejection (if rejecting):</label>
+          <textarea id="projectRejectReason" class="form-control" placeholder="Enter reason..."></textarea>
+        </div>` : "";
+      document.getElementById("projectDetailBody").innerHTML = `
+        <div class="modal-detail-item"><strong>Status:</strong> <span class="project-status-tag ${sec==="pending"?"tag-ongoing":"tag-completed"}">${p.status}</span></div>
+        <div class="modal-detail-item"><strong>Deadline:</strong> <span>${p.deadline}</span></div>
+        <div class="modal-detail-item"><strong>Description:</strong> <span>${p.description}</span></div>
+        <div class="modal-detail-item"><strong>Tech:</strong> <span>${tech}</span></div>
+        ${githubRow}
+        <div class="modal-project-team"><i class="bi bi-people-fill"></i> Team Members: ${members}</div>
+        ${sec==="approved"?`<div class="modal-project-points"><i class="bi bi-star-fill"></i> Awarded Points: ${p.points||0}</div>`:""}
+        ${sec==="rejected"?`<div class="modal-project-points project-reason"><i class="bi bi-x-circle-fill"></i> Rejected: ${p.reason||""}</div>`:""}
+        ${pointsField}
+        ${actions}
+      `;
+      document.getElementById("projectDetailsModalLabel").textContent = `Project: ${p.title}`;
+      new bootstrap.Modal(document.getElementById("projectDetailsModal")).show();
+    };
+    window.acceptProject = function() {
+      let obj = currentProjectIdx;
+      if (!obj || obj.sec!=="pending") return;
+      let points = parseInt(document.getElementById("assignProjectPoints").value)||0;
+      let proj = pending[obj.idx];
+      proj.points=points;
+      proj.status="Approved";
+      approved.unshift(proj);
+      pending.splice(obj.idx,1);
+      saveData();renderProjects();
+      bootstrap.Modal.getInstance(document.getElementById("projectDetailsModal")).hide();
+    };
+    window.rejectProject = function() {
+      let obj = currentProjectIdx;
+      if (!obj || obj.sec!=="pending") return;
+      let reason = document.getElementById("projectRejectReason").value||"Rejected by panel.";
+      let proj = pending[obj.idx];
+      proj.reason=reason;
+      proj.status="Rejected";
+      rejected.unshift(proj);
+      pending.splice(obj.idx,1);
+      saveData();renderProjects();
+      bootstrap.Modal.getInstance(document.getElementById("projectDetailsModal")).hide();
+    };
+    renderProjects();
+  </script>
+</body>
+</html>

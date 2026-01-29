@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal - Manage Notices</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teacher-dark-bg: #121217;
+      --teacher-card-bg: #1c1c24;
+      --teacher-header-bg: #1c1c24;
+      --teacher-primary: #38e4a9;
+      --teacher-secondary: #8c52ff;
+      --teacher-danger: #ff5757;
+      --teacher-info: #35b3ee;
+      --teacher-text: #e0e0e0;
+      --teacher-subtext: #a0a0a0;
+      --teacher-border: rgba(255, 255, 255, 0.08);
+      --teacher-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      --tag-completed-bg: var(--teacher-primary);
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--teacher-dark-bg); color: var(--teacher-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--teacher-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--teacher-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--teacher-text);}
+    .portal-header .portal-subtext { color: var(--teacher-subtext); font-size: .8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--teacher-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--teacher-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--teacher-primary);}
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .secondary-nav { background-color: var(--teacher-card-bg); padding: 0 40px; border-bottom: 1px solid var(--teacher-border); margin-bottom: 30px;}
+    .nav-item-link { color: var(--teacher-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link.active-tab { color: var(--teacher-primary); border-bottom: 3px solid var(--teacher-primary); background-color: var(--teacher-dark-bg);}
+    .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid var(--teacher-border);}
+    .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+    .btn-add-notice { background-color: var(--teacher-primary); color: var(--teacher-dark-bg); font-weight: 600; border: none; padding: 10px 20px; border-radius: 6px; transition: background-color .18s; }
+    .btn-add-notice i { margin-right: 8px; }
+    .btn-add-notice:hover { background-color: var(--teacher-secondary);}
+    .notice-card {
+      background-color: var(--teacher-card-bg);
+      border: 1px solid var(--teacher-border);
+      border-radius: 8px;
+      padding: 25px;
+      position: relative;
+      box-shadow: var(--teacher-shadow);
+      margin-bottom: 20px;
+      min-height:170px;
+      transition:.14s;
+      cursor:pointer;
+    }
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .notice-card:hover { transform: scale(1.02); box-shadow: 0 6px 24px rgba(56,228,169,0.12);}
+    .notice-tag { font-size: 0.75rem; font-weight: 700; padding: 5px 13px; border-radius: 4px; text-transform: uppercase; position: absolute; top: 20px; left: 20px;}
+    .tag-academic { background-color: var(--teacher-primary); color: var(--teacher-dark-bg);}
+    .tag-urgent { background-color: var(--teacher-danger); color: white;}
+    .tag-scholarship { background-color: var(--teacher-secondary); color: white;}
+    .tag-placement { background-color: var(--teacher-info); color: #fff;}
+    .notice-delete-btn, .notice-edit-btn {
+      position:absolute;
+      top:20px; right:60px;
+      background:none;border:none;
+      color:var(--teacher-danger); opacity:.8;font-size:1.22rem;z-index:1;margin-left:8px;}
+    .notice-edit-btn { right:36px;color:var(--teacher-secondary);}
+    .notice-delete-btn:hover {opacity:1;}
+    .notice-edit-btn:hover {color:var(--teacher-primary);}
+    .notice-title { font-weight: 700; font-size: 1.38rem; line-height:1.25;margin-top:35px;color:var(--teacher-text);}
+    .notice-date { color: var(--teacher-subtext); font-size: 0.93rem; display: block; margin-bottom: 12px;margin-top:2px;}
+    .notice-body-summary { color: var(--teacher-subtext); font-size: 1.01rem; margin-bottom: 9px; }
+    .notice-footer { margin-top:9px; display:flex;justify-content:space-between;font-size:.94rem;}
+    .project-footer .btn { float:right;}
+    .btn-notice-details { color: var(--teacher-primary); border-color: var(--teacher-primary);}
+    /* Modal Customization (Reuse Design) */
+    .modal-content { background-color: var(--teacher-card-bg); color: var(--teacher-text); border-radius:8px;}
+    .modal-header { border-bottom: 1px solid var(--teacher-border); position:relative; }
+    .modal-title { font-size: 1.2rem; font-weight: 700; }
+    .modal-body { padding: 25px;}
+    .btn-close { filter: invert(1); position: absolute; right: 15px; top: 15px; opacity: 0.8; background: none; border: none; font-size: 1.2rem;}
+    @media (max-width:800px){ .container-fluid{padding:13px;}}
+    @media (max-width:540px){
+      .notice-card,.modal-content{padding:10px;}
+      .page-header-action{flex-direction:column;align-items:flex-start;gap:7px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Teacher Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Prof. Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/notice_teach.html" class="nav-item-link active-tab">Notices</a>
+      <a href="/attendence_teach.html" class="nav-item-link">Attendance</a>
+      <a href="/certi_teacher.html" class="nav-item-link">Certificates</a>
+      <a href="/project_teach.html" class="nav-item-link">Projects</a>
+      <a href="/internship_teach.html" class="nav-item-link">Internships</a>
+      <a href="/place_teach.html" class="nav-item-link">Placements</a>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="page-header-action">
+      <h1>Manage Notices</h1>
+      <button class="btn-add-notice" id="btnAddNotice"><i class="bi bi-plus-circle-fill"></i>Add Notice</button>
+    </div>
+    <div class="row g-4" id="noticeBoard"></div>
+  </div>
+  <!-- MODAL: Notice Details -->
+  <div class="modal fade" id="noticeDetailsModal" tabindex="-1" aria-labelledby="noticeDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="noticeDetailsModalLabel">Notice Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="modal-body" id="noticeDetailsBody"></div>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: Add/Edit Notice -->
+  <div class="modal fade" id="editNoticeModal" tabindex="-1" aria-labelledby="editNoticeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="editNoticeModalLabel">Add/Edit Notice</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="modal-body">
+          <form id="editNoticeForm">
+            <div class="mb-3">
+              <label for="noticeTitle" class="form-label">Title</label>
+              <input type="text" class="form-control" id="noticeTitle" required />
+            </div>
+            <div class="mb-3">
+              <label for="noticeTag" class="form-label">Tag</label>
+              <select id="noticeTag" class="form-select">
+                <option>ACADEMIC</option>
+                <option>URGENT</option>
+                <option>SCHOLARSHIP</option>
+                <option>PLACEMENT</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="noticeDate" class="form-label">Date</label>
+              <input type="date" class="form-control" id="noticeDate" required />
+            </div>
+            <div class="mb-3">
+              <label for="noticeBody" class="form-label">Body</label>
+              <textarea id="noticeBody" class="form-control" rows="5" required></textarea>
+            </div>
+            <input type="hidden" id="editNoticeIndex" />
+            <button type="submit" class="btn btn-success w-100 mt-2" id="saveNoticeBtn"><i class="bi bi-save"></i> Save Notice</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const STORAGE_KEY = "teacherNoticesData";
+    const DEFAULT_NOTICES = [
+      {
+        tag: "ACADEMIC", date: "2025-10-03", title: "Hackathon",
+        body: `SCE Tech Hackathon 2025
+Date: October 15–17, 2025, Main Auditorium and Labs
+Prizes: ₹50,000, internships, certificates
+Registration closes Oct 10
+Mentor sessions by faculty & Google experts
+Day-wise agenda, sponsor booths, on-the-spot internships
+Contact: hack@sce.edu`
+      },
+      {
+        tag: "URGENT", date: "2025-10-02", title: "SIH",
+        body: `Smart India Hackathon (SIH) 2025 campus round:
+Oct 7, SCE Labs, Team size: 2-4
+Abstract deadline: Oct 5, 4pm
+Compete for national round, mentors (Govt), internship offers
+Contact: sih@sce.edu`
+      },
+      {
+        tag: "SCHOLARSHIP", date: "2025-10-02", title: "Merit Scholarship Applications",
+        body: `2025 Merit Scholarship Applications:
+UG/PG students, ≥8.5 CGPA
+Up to ₹30k stipend, apply by Oct 31
+Upload transcripts, faculty letter
+Priority for early applicants
+Contact: scholarship@sce.edu`
+      },
+      {
+        tag: "PLACEMENT", date: "2025-10-02", title: "Campus Placement Drive - Tech Giants",
+        body: `Campus placement drive:
+Google, Microsoft, Amazon
+Final year, update profile, resume
+Register by Oct 18, Interviews Nov 2-9
+Free interview prep sessions
+Contact: placement@sce.edu`
+      }
+    ];
+
+    function loadNoticesFromStorage() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        const arr = s ? JSON.parse(s) : [];
+        return Array.isArray(arr) && arr.length ? arr : DEFAULT_NOTICES.slice();
+      } catch {
+        return DEFAULT_NOTICES.slice();
+      }
+    }
+    function saveNoticesToStorage(notices) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notices));
+    }
+
+    let noticeData = loadNoticesFromStorage();
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      return d.toLocaleDateString("en-US",{ year:"numeric",month:"long",day:"numeric"});
+    }
+    function getTagClass(tag){
+      return tag==="ACADEMIC"?"tag-academic":tag==="URGENT"?"tag-urgent":tag==="SCHOLARSHIP"?"tag-scholarship":tag==="PLACEMENT"?"tag-placement":"";
+    }
+    function renderNoticeBoard() {
+      const noticeBoard = document.getElementById("noticeBoard");
+      noticeBoard.innerHTML = '';
+      noticeData.forEach((notice, idx) => {
+        let summary = notice.body.split('\n').filter(Boolean).slice(0,3).join(", ") + (notice.body.split('\n').filter(Boolean).length>3 ? "..." : "");
+        noticeBoard.innerHTML += `
+          <div class="col-lg-6 col-md-12">
+            <div class="notice-card" data-nidx="${idx}">
+              <span class="notice-tag ${getTagClass(notice.tag)}">${notice.tag}</span>
+              <button class="notice-edit-btn" title="Edit" onclick="editNotice(${idx}, event)"><i class="bi bi-pencil-square"></i></button>
+              <button class="notice-delete-btn" title="Delete" onclick="deleteNotice(${idx}, event)"><i class="bi bi-trash"></i></button>
+              <div class="notice-title">${notice.title}</div>
+              <span class="notice-date">${formatDate(notice.date)}</span>
+              <div class="notice-body-summary">${summary}</div>
+              <div class="notice-footer">
+                <button class="btn btn-sm btn-notice-details" onclick="showNoticeDetails(${idx}, event)">View Details</button>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+    // Details Modal
+    function showNoticeDetails(idx, evt) {
+      evt.stopPropagation();
+      const notice = noticeData[idx];
+      let html = `
+        <div class="modal-detail-item"><b>Title:</b> <span>${notice.title}</span></div>
+        <div class="modal-detail-item"><b>Date:</b> <span>${formatDate(notice.date)}</span></div>
+        <div class="modal-detail-item"><b>Tag:</b> <span class="${getTagClass(notice.tag)}" style="padding: 2px 12px;border-radius:4px;">${notice.tag}</span></div>
+        <div class="modal-detail-item"><b>Body:</b><br>
+          <pre style="font-size:.99rem;font-family:inherit;background:none;color:var(--teacher-subtext);white-space:pre-wrap;margin:4px 0 0 0;padding:0;">${notice.body}</pre>
+        </div>
+      `;
+      document.getElementById('noticeDetailsBody').innerHTML = html;
+      new bootstrap.Modal(document.getElementById('noticeDetailsModal')).show();
+    }
+    function deleteNotice(idx, event) {
+      event.stopPropagation();
+      if(confirm("Delete this notice?")) {
+        noticeData.splice(idx,1);
+        saveNoticesToStorage(noticeData);
+        renderNoticeBoard();
+      }
+    }
+    function editNotice(idx, event) {
+      event.stopPropagation();
+      const notice = noticeData[idx];
+      document.getElementById("editNoticeIndex").value = idx;
+      document.getElementById("noticeTitle").value = notice.title;
+      document.getElementById("noticeTag").value = notice.tag;
+      document.getElementById("noticeDate").value = notice.date;
+      document.getElementById("noticeBody").value = notice.body;
+      new bootstrap.Modal(document.getElementById("editNoticeModal")).show();
+    }
+    document.getElementById("btnAddNotice").onclick = function(){
+      document.getElementById("editNoticeIndex").value = "";
+      document.getElementById("noticeTitle").value = "";
+      document.getElementById("noticeTag").value = "ACADEMIC";
+      document.getElementById("noticeDate").value = "";
+      document.getElementById("noticeBody").value = "";
+      new bootstrap.Modal(document.getElementById("editNoticeModal")).show();
+    };
+    document.getElementById("editNoticeForm").onsubmit = function(e){
+      e.preventDefault();
+      const idx = document.getElementById("editNoticeIndex").value;
+      const newNotice = {
+        tag: document.getElementById("noticeTag").value,
+        date: document.getElementById("noticeDate").value,
+        title: document.getElementById("noticeTitle").value,
+        body: document.getElementById("noticeBody").value
+      };
+      if(idx==="") noticeData.unshift(newNotice); // new
+      else noticeData[idx]=newNotice;
+      saveNoticesToStorage(noticeData);
+      renderNoticeBoard();
+      bootstrap.Modal.getInstance(document.getElementById("editNoticeModal")).hide();
+    };
+    renderNoticeBoard();
+  </script>
+</body>
+</html>

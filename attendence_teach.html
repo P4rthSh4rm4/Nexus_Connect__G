@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal - Daily Attendance Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teacher-dark-bg: #121217;
+      --teacher-card-bg: #1c1c24;
+      --teacher-header-bg: #1c1c24;
+      --teacher-primary: #38e4a9;
+      --teacher-secondary: #8c52ff;
+      --teacher-danger: #ff5757;
+      --teacher-info: #35b3ee;
+      --teacher-text: #e0e0e0;
+      --teacher-subtext: #a0a0a0;
+      --teacher-border: rgba(255, 255, 255, 0.08);
+      --submit-gradient: linear-gradient(93deg,#38e4a9 0%,#35b3ee 100%);
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--teacher-dark-bg); color: var(--teacher-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--teacher-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--teacher-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--teacher-text);}
+    .portal-header .portal-subtext { color: var(--teacher-subtext); font-size: .8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--teacher-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--teacher-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--teacher-primary);}
+    .secondary-nav { background-color: var(--teacher-card-bg); padding: 0 40px; border-bottom: 1px solid var(--teacher-border); margin-bottom: 30px;}
+    .nav-item-link { color: var(--teacher-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link.active-tab { color: var(--teacher-primary); border-bottom: 3px solid var(--teacher-primary); background-color: var(--teacher-dark-bg);}
+    .page-title-row { padding-bottom: 20px; border-bottom: 1px solid var(--teacher-border); margin-bottom: 27px; display: flex; justify-content: space-between; align-items: center;}
+    .page-title { font-size: 1.8rem; font-weight: 600; color: var(--teacher-text);}
+    .page-subtitle { font-size: 0.95rem; color: var(--teacher-subtext); opacity:.88;}
+    .calendar-bar {display:flex;align-items:center;gap:15px;margin-bottom:24px;}
+    .calendar-label { font-size:1.12rem; color:var(--teacher-info); font-weight:700;}
+    .calendar-datepicker { border-radius:8px; border: 2px solid var(--teacher-primary); padding:9px 15px;background:var(--teacher-card-bg); color:var(--teacher-info); font-weight:700;}
+    #submittedTag {margin-left:12px;font-size:.98rem;font-weight:600;color:var(--teacher-primary);display:none;}
+    .stats-card { background-color: var(--teacher-card-bg); border: 1px solid var(--teacher-border); border-radius: 8px; padding: 20px; display: flex; justify-content: space-between; margin-bottom: 20px; }
+    .stats-value { font-size: 2rem; font-weight: 700; line-height: 1;}
+    .stats-present .stats-value, .stats-present .stats-icon { color: var(--teacher-primary);}
+    .stats-absent .stats-value, .stats-absent .stats-icon { color: var(--teacher-danger);}
+    .stats-total .stats-value { color: var(--teacher-info);}
+    .stats-label { font-size: .93rem; color: var(--teacher-subtext);}
+    .student-attendance-header { font-size: 1.12rem; font-weight: 700; color: var(--teacher-primary); margin:18px 0 8px 2px; letter-spacing:.4px;}
+    .search-input-group {margin-bottom: 22px;}
+    .form-control {background: var(--teacher-card-bg); color:var(--teacher-text);border:1.8px solid var(--teacher-border);}
+    .attendance-table {background-color: var(--teacher-card-bg); border:1.5px solid var(--teacher-border);border-radius:10px;}
+    .attendance-table table {width:100%; margin-bottom:0;}
+    .attendance-table th, .attendance-table td {padding:12px 11px; text-align:left;}
+    .attendance-table th {color:var(--teacher-subtext);background:var(--teacher-dark-bg);font-weight:700;}
+    .attendance-table td {font-size:1.04rem;border-bottom: 1px solid var(--teacher-border);}
+    .attendance-status.present {color: var(--teacher-primary);font-weight:700;}
+    .attendance-status.absent {color: var(--teacher-danger);font-weight:700;}
+    .form-check-input {width:2.1em;height:1.2em;}
+    .table>:not(caption)>*>* {background: none;}
+    .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+
+    .btn-submit-att {
+      background: var(--submit-gradient);
+      color: #101617;
+      font-weight: 800;
+      font-family: inherit;
+      font-size: 1.20rem;
+      border-radius: 14px;
+      border: none;
+      padding: 18px 50px;
+      box-shadow: 0 3px 18px 0 #38e4a931, 0 1.5px 8px #35b3ee24;
+      transition: background .17s, transform .13s, box-shadow .15s;
+      letter-spacing: .2px;
+      margin-top:28px;
+      margin-bottom:18px;
+    }
+    .btn-submit-att:hover, .btn-submit-att:focus {
+      background: linear-gradient(93deg,var(--teacher-secondary) 0%,var(--teacher-info) 100%);
+      color:#fff; box-shadow:0 7px 44px #8c52ff38; transform:scale(1.06);
+    }
+    .btn-submit-att:active {box-shadow:none;}
+    .btn-submit-att[disabled] {
+      background: #19343e;
+      color: #b4b5b5;
+      opacity: .85;
+      font-weight: 700;
+      cursor: no-drop;
+      transform: scale(1);
+    }
+    @media (max-width:800px) {.container-fluid{padding:13px;}}
+    @media (max-width: 575px){
+      .attendance-table td, .attendance-table th {padding: 8px 4px;font-size:.93rem;}
+      .stats-card {padding:12px;}
+    }
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Teacher Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Prof. Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/notice_teach.html" class="nav-item-link">Notices</a>
+      <a href="/attendence_teach.html" class="nav-item-link active-tab">Attendance</a>
+      <a href="/certi_teacher.html" class="nav-item-link">Certificates</a>
+      <a href="/project_teach.html" class="nav-item-link">Projects</a>
+      <a href="/internship_teach.html" class="nav-item-link">Internships</a>
+      <a href="/place_teach.html" class="nav-item-link">Placements</a>
+    </div>
+  </div>
+  <div class="container-fluid position-relative">
+    <div class="page-title-row">
+      <div>
+        <h1 class="page-title">Attendance Management</h1>
+      </div>
+    </div>
+    <div class="calendar-bar mb-3">
+      <span class="calendar-label"><i class="bi bi-calendar-week"></i> Select Date:</span>
+      <input id="attendanceDatepicker" class="calendar-datepicker" type="text" style="max-width:220px;" placeholder="Select date" />
+      <span id="submittedTag">
+        <i class="bi bi-check-lg"></i> Attendance Submitted
+      </span>
+    </div>
+    <div class="row">
+      <div class="col-md-4">
+        <div class="stats-card stats-total">
+          <div><div class="stats-value" id="valTotal">20</div><div class="stats-label">Total Students</div></div>
+          <div class="stats-icon"><i class="bi bi-people-fill"></i></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stats-card stats-present">
+          <div><div class="stats-value" id="valPresent">20</div><div class="stats-label">Present</div></div>
+          <div class="stats-icon"><i class="bi bi-check-circle-fill"></i></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stats-card stats-absent">
+          <div><div class="stats-value" id="valAbsent">0</div><div class="stats-label">Absent</div></div>
+          <div class="stats-icon"><i class="bi bi-x-circle-fill"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <div class="input-group search-input-group mb-4">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" id="studentSearch" placeholder="Search by name or roll number...">
+        </div>
+      </div>
+    </div>
+    <h2 class="student-attendance-header">Student Attendance</h2>
+    <div class="attendance-table mb-4">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Attendance</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceTable"></tbody>
+      </table>
+    </div>
+    <div class="text-center mt-4 mb-3">
+      <button class="btn-submit-att" id="btnSubmitAttendance"><i class="bi bi-upload"></i> <span id="submitBtnLabel">Submit Attendance</span></button>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script>
+    const studentNames = [
+      "Arjun Das", "Pranav Singh", "Pari Kumar", "Ira Mehta", "Riya Iyer", "Navya Mehta",
+      "Shanaya Nair", "Reet Khan", "Pranav Banerjee", "Atharv Gupta",
+      "Tanish Kumar", "Arnav Nair", "Advait Verma", "Sara Desai", "Virat Malhotra",
+      "Aditya Kapoor", "Kiara Iyer", "Priya Sharma", "Rahul Verma", "Sneha Reddy"
+    ];
+
+    function getDefaultDayArr() {
+      let arr = [];
+      for(let i=1;i<=20;i++)
+        arr.push({id:"STD"+String(i).padStart(3,'0'), name:studentNames[i-1], present:true});
+      return arr;
+    }
+
+    function loadStoredAttendance() {
+      try {
+        const stored = localStorage.getItem("attendanceData");
+        return stored ? JSON.parse(stored) : {};
+      } catch {
+        return {};
+      }
+    }
+    function saveStoredAttendance(data) {
+      localStorage.setItem("attendanceData", JSON.stringify(data));
+    }
+
+    let attendanceData = loadStoredAttendance();
+    let selectedDate = null;
+    let currentStudents = getDefaultDayArr();
+    let filteredStudents = currentStudents.slice();
+
+    flatpickr("#attendanceDatepicker", {
+      dateFormat: "Y-m-d",
+      defaultDate: new Date(),
+      onChange: function(selectedDates, dateStr) {
+        selectedDate = dateStr;
+        loadAttendanceTableForDate(dateStr);
+      }
+    });
+
+    window.onload = function() {
+      const today = new Date().toISOString().slice(0,10);
+      document.getElementById('attendanceDatepicker')._flatpickr.setDate(today, true);
+      selectedDate = today;
+      loadAttendanceTableForDate(today);
+    };
+
+    function loadAttendanceTableForDate(dateStr) {
+      if (attendanceData[dateStr]) {
+        currentStudents = JSON.parse(JSON.stringify(attendanceData[dateStr]));
+        document.getElementById('submitBtnLabel').textContent = "Edit Attendance";
+        document.getElementById('submittedTag').style.display = "";
+      } else {
+        currentStudents = getDefaultDayArr();
+        document.getElementById('submitBtnLabel').textContent = "Submit Attendance";
+        document.getElementById('submittedTag').style.display = "none";
+      }
+      document.getElementById('studentSearch').value = '';
+      filteredStudents = currentStudents.slice();
+      renderAttendanceTable();
+    }
+
+    function renderAttendanceTable() {
+      const tbl = document.getElementById('attendanceTable');
+      tbl.innerHTML = '';
+      filteredStudents.forEach((s, idx) => {
+        tbl.innerHTML += `<tr>
+          <td>${s.id}</td>
+          <td>${s.name}</td>
+          <td>
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" role="switch" data-idx="${idx}" ${s.present?'checked':''}>
+            </div>
+          </td>
+          <td class="attendance-status ${s.present?'present':'absent'}">${s.present?'Present':'Absent'}</td>
+        </tr>`;
+      });
+      updateStats();
+    }
+
+    document.getElementById('studentSearch').oninput = function(e){
+      const q = e.target.value.trim().toLowerCase();
+      filteredStudents = currentStudents.filter(st =>
+        st.name.toLowerCase().includes(q) || st.id.toLowerCase().includes(q)
+      );
+      renderAttendanceTable();
+    };
+
+    document.addEventListener('change', function(e){
+      if(e.target.classList.contains('form-check-input') && e.target.hasAttribute('data-idx')){
+        let idx = parseInt(e.target.getAttribute('data-idx'));
+        let targetId = filteredStudents[idx].id;
+        let student = currentStudents.find(st=>st.id===targetId);
+        let newState = e.target.checked;
+        student.present = newState;
+        filteredStudents[idx].present = newState;
+        renderAttendanceTable();
+      }
+    });
+
+    function updateStats(){
+      document.getElementById('valTotal').textContent = currentStudents.length;
+      const presentCt = currentStudents.filter(s=>s.present).length;
+      document.getElementById('valPresent').textContent = presentCt;
+      document.getElementById('valAbsent').textContent = currentStudents.length - presentCt;
+    }
+
+    document.getElementById('btnSubmitAttendance').onclick = function(){
+      if(!selectedDate){
+        alert("Please select a date!");
+        return;
+      }
+      attendanceData[selectedDate] = JSON.parse(JSON.stringify(currentStudents));
+      saveStoredAttendance(attendanceData);
+      document.getElementById('submitBtnLabel').textContent = "Edit Attendance";
+      document.getElementById('submittedTag').style.display = "";
+      alert(`Attendance for ${selectedDate} saved!\nPresent: ${currentStudents.filter(s=>s.present).length}\nAbsent: ${currentStudents.filter(s=>!s.present).length}`);
+    };
+  </script>
+</body>
+</html>

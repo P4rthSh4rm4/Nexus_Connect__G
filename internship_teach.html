@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Portal - View Internships</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teacher-dark-bg: #121217;
+      --teacher-card-bg: #1c1c24;
+      --teacher-primary: #38e4a9;
+      --teacher-secondary: #8c52ff;
+      --teacher-danger: #ff5757;
+      --teacher-info: #35b3ee;
+      --teacher-text: #e0e0e0;
+      --teacher-subtext: #a0a0a0;
+      --teacher-border: rgba(255, 255, 255, 0.08);
+      --google-color: #4285F4;
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--teacher-dark-bg); color: var(--teacher-text);}
+    .container-fluid { padding: 30px 40px; }
+    .portal-header { background-color: var(--teacher-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--teacher-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--teacher-text);}
+    .portal-header .portal-subtext { color: var(--teacher-subtext); font-size: .8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--teacher-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--teacher-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--teacher-primary);}
+    .secondary-nav { background-color: var(--teacher-card-bg); padding: 0 40px; border-bottom: 1px solid var(--teacher-border); margin-bottom: 30px;}
+    .nav-item-link { color: var(--teacher-subtext); font-weight: 500; padding: 15px 20px; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px;}
+    .nav-item-link.active-tab { color: var(--teacher-primary); border-bottom: 3px solid var(--teacher-primary); background-color: var(--teacher-dark-bg);}
+    .page-header-action { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid var(--teacher-border);}
+    .page-header-action h1 { font-size: 1.8rem; font-weight: 600; }
+    .section-title { font-size: 1.35rem; color: var(--teacher-info); font-weight:700; margin:36px 0 19px 0;}
+    .internship-card { background-color: var(--teacher-card-bg); border: 1px solid var(--teacher-border); border-radius: 8px; padding: 25px; position: relative; min-height:160px; margin-bottom:23px; }
+    .internship-status-tag {font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; position: absolute; top: 20px; left: 20px;}
+    .tag-fulltime { background-color: var(--teacher-primary); color: var(--teacher-dark-bg);}
+    .tag-remote { background-color: var(--teacher-info); color: white;}
+    .tag-parttime { background-color: var(--teacher-secondary); color: white;}
+    .internship-title { font-weight: 700; font-size: 1.25rem; margin-top: 38px; margin-bottom: 8px;}
+    .internship-company { font-size: 1.07rem; font-weight: 600; margin-bottom: 6px;}
+    .internship-description {color: var(--teacher-subtext); font-size: 0.97rem; margin-bottom: 8px;}
+    .internship-location { color: var(--teacher-subtext); font-size: 0.98rem; margin-bottom: 3px;}
+    .internship-footer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--teacher-border); font-size: 0.92rem; color: var(--teacher-subtext);}
+    .card-actions-ctn-view {position:absolute; top:20px; right:18px;}
+    .btn-view-detail {background:var(--teacher-info); color:#fff; font-weight:700; padding:7px 22px; border:none; border-radius:8px; font-size:.97rem;}
+    .btn-view-detail:hover {background:var(--teacher-primary); color:#101217;}
+    .modal-content { background-color: var(--teacher-card-bg); color: var(--teacher-text); border: 1px solid var(--teacher-border); border-radius: 8px;}
+    .modal-header { border-bottom: 1px solid var(--teacher-border); }
+    .modal-title { font-size: 1.3rem; font-weight: 600; }
+    .modal-detail-label {color:var(--teacher-subtext);font-weight:700;}
+    .modal-detail-text {color:var(--teacher-text);}
+    .modal-row {margin-bottom:13px;}
+    .github-link-row {margin-top:5px;}
+    btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+    .github-btn {display:inline-block;background:var(--teacher-primary);color:#101217;font-weight:700;padding:5px 20px;font-size:.99rem;border-radius:8px;text-decoration:none;border:none;transition:.13s;}
+    .github-btn:hover {background: var(--teacher-secondary);color:#fff;}
+    @media (max-width:800px){ .container-fluid{padding:13px;}}
+    @media (max-width:540px){ .internship-card,.modal-content{padding:10px;} }
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <span class="portal-name" style="color: var(--teacher-text);">Institute Nexus</span>
+      <span class="portal-subtext" style="color: var(--teacher-subtext); margin-left: 10px;">Teacher Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Prof. Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex">
+      <a href="/notice_teach.html" class="nav-item-link">Notices</a>
+      <a href="/attendence_teach.html" class="nav-item-link">Attendance</a>
+      <a href="/certi_teacher.html" class="nav-item-link">Certificates</a>
+      <a href="/project_teach.html" class="nav-item-link">Projects</a>
+      <a href="/internship_teach.html" class="nav-item-link active-tab">Internships</a>
+      <a href="/place_teach.html" class="nav-item-link">Placements</a>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="page-header-action">
+      <h1>Institutional Internship Opportunities</h1>
+      <span style="font-size:1.04rem;color:var(--teacher-subtext);font-weight:500;">Curated by Placement Cell – For Education/Reference Only</span>
+    </div>
+    <div class="section-title">Available Internships from Placement Cell</div>
+    <div class="row g-4" id="internshipList"></div>
+  </div>
+  <!-- Details Modal -->
+  <div class="modal fade" id="internshipDetailModal" tabindex="-1" aria-labelledby="internshipDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="internshipDetailModalLabel">Internship Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="internshipDetailBody"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // More detailed internships data
+    const internships = [
+      {
+        title:"Software Engineering Intern",
+        company:"Google",
+        companyLink:"https://careers.google.com/",
+        type:"Full-Time",
+        location:"Mountain View, CA",
+        duration:"3",
+        deadline:"2025-10-15",
+        description:"Work on cutting-edge projects with experienced engineers. Good stipend and relocation support.",
+        eligibility: "B.Tech/BE in CS/IT, min 7.5 CGPA, knowledge of DS/Algo, competitive coding preferred.",
+        stipend: "INR 1 lakh/month + relocation",
+        tech:["Python","Java","GCP","DS/Algo"],
+        apply:"https://careers.google.com/jobs/results/",
+        contact:"hr-campus@google.com",
+        highlights:"Mentorship, top-class teams, chance to convert to PPO."
+      },
+      {
+        title:"Data Science Intern",
+        company:"Microsoft",
+        companyLink:"https://careers.microsoft.com/",
+        type:"Remote",
+        location:"Remote",
+        duration:"6",
+        deadline:"2025-10-20",
+        description:"Analyze large Azure datasets, build ML models, monthly hackathons, flexible working.",
+        eligibility:"B.Tech/BE/PG, basic statistics, Python, ML experience, min 7 CGPA.",
+        stipend:"INR 80,000/month + certifications",
+        tech:["Python","Azure","PowerBI","ML"],
+        apply:"https://careers.microsoft.com/students/us/en/filter/Internship",
+        contact: "msz-campus@microsoft.com",
+        highlights:"Flexible work, Azure credits, exclusive free MS certification."
+      },
+      {
+        title:"Web Development Intern",
+        company:"Amazon",
+        companyLink:"https://www.amazon.jobs/en/",
+        type:"Full-Time",
+        location:"Bangalore",
+        duration:"6",
+        deadline:"2025-09-30",
+        description:"Develop scalable frontend and backend services, mentorship from tech leads.",
+        eligibility:"B.Tech/BE all years, HTML+JS+DB basics, 6 months commitment.",
+        stipend:"INR 70,000/month + joining bonus",
+        tech:["JavaScript","Node.js","React","MongoDB"],
+        apply:"https://www.amazon.jobs/en/teams/student-programs",
+        contact:"spoc-amz@amazon.com",
+        highlights:"Peer learning, Agile work, project certificate."
+      },
+      {
+        title:"AI Research Intern",
+        company:"NVIDIA",
+        companyLink:"https://www.nvidia.com/en-in/about-nvidia/careers/university-recruiting/",
+        type:"Full-Time",
+        location:"Delhi",
+        duration:"5",
+        deadline:"2025-11-01",
+        description:"Contribute to global research on generative AI, paper publishing opportunity.",
+        eligibility:"PG (M.Tech/MSc/PhD), experience with deep learning/CUDA preferred.",
+        stipend:"INR 1.4 lakh/month + research allowance",
+        tech:["Python","CUDA","TensorFlow","PyTorch"],
+        apply:"https://www.nvidia.com/en-in/about-nvidia/careers/university-recruiting/",
+        contact:"edu-india@nvidia.com",
+        highlights:"Research publication, exposure to global AI teams, stipend among top."
+      }
+    ];
+
+    function renderInternships() {
+      const list = document.getElementById("internshipList");
+      list.innerHTML = "";
+      internships.forEach((i, idx)=>{
+        list.innerHTML += `<div class="col-lg-6 col-md-12">
+          <div class="internship-card">
+            <span class="internship-status-tag tag-${i.type.toLowerCase().replace('-','')}">${i.type}</span>
+            <div class="card-actions-ctn-view">
+              <button class="btn-view-detail" onclick="viewInternshipDetail(${idx})"><i class="bi bi-eye-fill"></i> View Details</button>
+            </div>
+            <h3 class="internship-title">${i.title}</h3>
+            <div class="internship-company">${i.company}</div>
+            <div class="internship-location">${i.location}</div>
+            <p class="internship-description">${i.description}</p>
+            <div class="internship-footer">${i.duration} months | <span>Deadline: ${i.deadline}</span></div>
+          </div>
+        </div>`;
+      });
+    }
+
+    window.viewInternshipDetail = function(idx){
+      let i = internships[idx];
+      let techList = (i.tech||[]).map(t=>`<span class="badge bg-secondary ms-1 mb-1">${t}</span>`).join(' ');
+      document.getElementById("internshipDetailBody").innerHTML = `
+        <div class="modal-row"><span class="modal-detail-label">Job Title:</span> <span class="modal-detail-text">${i.title}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Company:</span> <span class="modal-detail-text"><a href="${i.companyLink}" target="_blank" style="color:var(--teacher-info);text-decoration:underline;">${i.company}</a></span></div>
+        <div class="modal-row"><span class="modal-detail-label">Type:</span> <span class="modal-detail-text">${i.type}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Location:</span> <span class="modal-detail-text">${i.location}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Duration:</span> <span class="modal-detail-text">${i.duration} months</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Deadline:</span> <span class="modal-detail-text">${i.deadline}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Stipend:</span> <span class="modal-detail-text">${i.stipend||"-"}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Eligibility:</span> <span class="modal-detail-text">${i.eligibility||"-"}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Technologies:</span> <span class="modal-detail-text">${techList}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Application:</span> <span class="modal-detail-text"><a href="${i.apply}" target="_blank" style="color:var(--teacher-primary);text-decoration:underline;">Apply Online</a></span></div>
+        <div class="modal-row"><span class="modal-detail-label">Contact:</span> <span class="modal-detail-text">${i.contact||"-"}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Description:</span> <span class="modal-detail-text">${i.description}</span></div>
+        <div class="modal-row"><span class="modal-detail-label">Why Join:</span> <span class="modal-detail-text">${i.highlights||"-"}</span></div>
+      `;
+      new bootstrap.Modal(document.getElementById('internshipDetailModal')).show();
+    };
+    renderInternships();
+  </script>
+</body>
+</html>

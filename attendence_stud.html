@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal - Attendance</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --student-dark-bg: #121217;
+      --student-card-bg: #1c1c24;
+      --student-header-bg: #1c1c24;
+      --student-primary: #38e4a9;
+      --student-secondary: #8c52ff;
+      --student-danger: #ff5757;
+      --student-info: #35b3ee;
+      --student-text: #e0e0e0;
+      --student-subtext: #a0a0a0;
+      --student-border: rgba(255,255,255,0.08);
+      --student-warning: #ffd140;
+      --student-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      --stat-green: #49e195;
+      --stat-orange: #ffd140;
+      --stat-red: #ff5757;
+      --stat-blue: #35b3ee;
+      --stat-purple: #8c52ff;
+    }
+    body { font-family: 'Poppins', sans-serif; background-color: var(--student-dark-bg); color: var(--student-text);}
+    .container-fluid { padding: 30px 40px;}
+    .portal-header { background-color: var(--student-dark-bg); padding: 15px 40px; border-bottom: 1px solid var(--student-border);}
+    .portal-header .portal-name { font-size: 1.3rem; font-weight: 700; color: var(--student-text);}
+    .portal-header .portal-subtext { color: var(--student-subtext); font-size: 0.8rem; margin-left: 10px;}
+    .user-profile { font-weight: 600; color: var(--student-text);}
+    .user-avatar { width: 35px; height: 35px; background-color: var(--student-secondary); border-radius: 50%; margin-left: 10px; border: 2px solid var(--student-primary);}
+    .secondary-nav { background-color: var(--student-card-bg); padding: 0 40px; border-bottom: 1px solid var(--student-border);}
+    .nav-item-link { color: var(--student-subtext); font-weight: 500; padding: 15px 20px; transition: color 0.2s, background-color 0.2s; border-bottom: 3px solid transparent; text-decoration: none; margin-right: 15px; display:inline-block;}
+    .nav-item-link:hover { color: var(--student-text);}
+    .nav-item-link.active-tab { color: var(--student-primary); border-bottom: 3px solid var(--student-primary); background-color: var(--student-dark-bg);}
+    .att-board-header { padding: 30px 0 18px; margin-bottom: 18px;}
+    .att-board-header h1 { font-size: 1.8rem; font-weight: 600;}
+    .att-board-header p { color: var(--student-subtext); font-size: 1rem;}
+    .btn-logout { background-color: var(--admin-danger); color: var(--admin-text); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+
+    /* Summary/overall stats */
+    .attendance-summary-card {
+      background: var(--student-card-bg);
+      border: 1.8px solid var(--student-primary);
+      box-shadow: 0 4px 24px rgba(56,228,169,0.07);
+      border-radius: 13px;
+      padding: 32px 38px 26px 38px;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap:23px;
+    }
+    .attendance-summary-lbl { color: var(--student-text); font-size:1.14rem; font-weight:700;}
+    .attendance-summary-percent { font-size: 2.5rem; font-weight: 900; color: var(--student-primary);}
+    .attendance-summary-status {
+      font-size: 1.04rem;
+      background: var(--stat-green);
+      color: #191919;
+      padding: 7px 22px;
+      border-radius: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-left: 12px;
+    }
+    .attendance-summary-status.warn { background: var(--student-warning); color:#473b06;}
+    .attendance-summary-status.danger { background: var(--student-danger); color:#fff;}
+    /* Subject filters */
+    .subject-filter-bar {
+      margin: 0 0 14px 0;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .subject-filter-btn {
+      background: var(--student-dark-bg);
+      color: var(--student-text);
+      border: 2px solid var(--student-primary);
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 1.07rem;
+      padding: 7px 22px;
+      margin-right:3px;
+      margin-bottom:3px;
+      cursor: pointer;
+      transition: background .13s,color .13s,border .14s;
+    }
+    .subject-filter-btn.active, .subject-filter-btn:hover {
+      background: var(--student-primary);
+      color: var(--student-dark-bg);
+    }
+    /* Subject attendance cards */
+    .subject-att-card {
+      background: var(--student-card-bg);
+      border: 1px solid var(--student-border);
+      border-radius: 10px;
+      box-shadow: 0 2px 14px rgba(56,228,169,0.09);
+      margin-bottom: 17px;
+      padding: 26px 33px 18px 37px;
+      display: flex;
+      align-items: flex-start;
+      gap: 27px;
+      justify-content: space-between;
+    }
+    .subject-att-main { flex: 1 1 50%;}
+    .subject-att-title { font-size:1.17rem; font-weight:700; letter-spacing: 0.03em; color:var(--student-primary);}
+    .subject-att-teacher { font-size:.98rem; color:var(--student-subtext);}
+    .subject-att-status {
+      font-size: 1.00rem;
+      padding:7px 18px;
+      border-radius: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-left: 8px;
+      background: var(--stat-green);
+      color: #191919;
+    }
+    .subject-att-status.warn { background: var(--stat-orange); color:#473b06;}
+    .subject-att-status.danger { background: var(--stat-red); color:#fff;}
+    .subject-att-stats { font-size: 1.03rem; margin-top:12px; color:var(--student-text);}
+    /* Calendar section */
+    .calendar-bar {
+      margin: 33px 0 18px 0;
+      display: flex;align-items: center;gap:15px;
+    }
+    .calendar-label { font-size:1.10rem; color:var(--student-info); font-weight:700;}
+    .calendar-datepicker { border-radius:8px; border: 2px solid var(--student-primary);}
+    /* Attendance Table */
+    .attendance-table {
+      background: var(--student-card-bg);
+      border-radius: 10px;
+      border: 1px solid var(--student-border);
+      overflow-x: auto;
+      margin-bottom: 90px;
+      margin-top:7px;
+      width:100%;
+    }
+    .attendance-table table { width:100%;margin-bottom:0;}
+    .attendance-table th {
+      color: var(--student-subtext); font-weight: 500; font-size: .91rem; padding: 11px 7px; text-align:left; background:var(--student-dark-bg);
+      border-bottom: 1.3px solid var(--student-border);
+    }
+    .attendance-table td { font-size: 1.01rem; padding: 12px 7px; color: var(--student-text);}
+    .table-status-safe {background:var(--stat-green)!important;color:#191919;font-weight:700;}
+    .table-status-warn {background:var(--student-warning)!important;color:#473b06;font-weight:700;}
+    .table-status-danger {background:var(--stat-red)!important;color:#fff;font-weight:700;}
+    /* Responsive */
+    @media (max-width: 900px) {.container-fluid{padding:15px 2vw;}}
+    @media (max-width: 570px){
+      .attendance-summary-card{padding:17px 2.5vw 13px 2.5vw;flex-direction:column;text-align:center;}
+      .subject-att-card{padding:14px 2vw 12px 5vw;flex-direction:column;gap:11px;}
+    }
+    .btn-logout { background-color: rgb(255, 87, 87); color: rgb(224, 224, 224); border: none; padding: 5px 12px; margin-left: 15px; font-size: 0.9rem; font-weight: 600; border-radius: 5px; text-decoration: none; display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="portal-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-a-circle-fill logo-icon me-2"></i>
+      <span class="portal-name">Institute Nexus</span>
+      <span class="portal-subtext">Student Portal</span>
+    </div>
+    <div class="user-profile d-flex align-items-center">
+      <span class="me-3">Parth Sharma</span>
+      <div class="user-avatar"></div>
+      <a href="index.html" class="btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+    </div>
+  </div>
+  <div class="secondary-nav">
+    <div class="d-flex flex-wrap">
+      <a href="/student.html" class="nav-item-link">Notices</a>
+      <a href="#" class="nav-item-link active-tab" id="attendenceTab">Attendence</a>
+      <a href="/certi.html" class="nav-item-link">Certifications</a>
+      <a href="/projects_stud.html" class="nav-item-link">Project</a>
+      <a href="/internships.html" class="nav-item-link">Internship</a>
+      <a href="/quiz.html" class="nav-item-link">Quiz</a>
+      <a href="/placement_stud.html" class="nav-item-link">Placements</a>
+      <a href="/leaderboard_stud.html" class="nav-item-link">Leaderboard</a>
+    </div>
+  </div>
+  <div class="container-fluid" id="tabContent">
+    <div class="row att-board-header">
+      <div class="col-12">
+        <h1>Attendance Overview</h1>
+        <p>Check your attendance stats, filter by subject/date, and review missed lectures</p>
+      </div>
+    </div>
+    <!-- OVERALL CARD -->
+    <div class="attendance-summary-card">
+      <span class="attendance-summary-lbl">Overall Attendance</span>
+      <span class="attendance-summary-percent" id="overallPercent">88%</span>
+      <span class="attendance-summary-status" id="overallStatus">SAFE</span>
+    </div>
+    <!-- SUBJECT FILTERS -->
+    <div class="subject-filter-bar" id="subjectFilters">
+      <button class="subject-filter-btn active" data-filter="all">All Subjects</button>
+      <button class="subject-filter-btn" data-filter="Maths">Maths</button>
+      <button class="subject-filter-btn" data-filter="English">English</button>
+      <button class="subject-filter-btn" data-filter="Physics">Physics</button>
+      <button class="subject-filter-btn" data-filter="CS">Computer Science</button>
+      <button class="subject-filter-btn" data-filter="History">History</button>
+    </div>
+    <!-- SUBJECT ATTENDANCE CARDS -->
+    <div id="subjectAttendances" class="mb-4">
+      <!-- Filled by JS -->
+    </div>
+    <!-- CALENDAR -->
+    <div class="calendar-bar">
+      <span class="calendar-label"><i class="bi bi-calendar-week"></i> Filter by Date:</span>
+      <input id="attendanceDatepicker" class="calendar-datepicker" type="text" style="max-width:240px;" placeholder="Select date or range" />
+    </div>
+    <!-- TABLE -->
+    <div class="attendance-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Subject</th>
+            <th>Period</th>
+            <th>Status</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceTableBody">
+          <!-- Rows filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script>
+    // Demo data for student attendance
+    const subjects = [
+      { name:'Maths', teacher:'Dr. Patel', percent:89, attended:54, total:61 },
+      { name:'English', teacher:'Ms. Sharma', percent:85, attended:52, total:61 },
+      { name:'Physics', teacher:'Mr. Verma', percent:75, attended:46, total:61 },
+      { name:'Computer Science', teacher:'Mrs. Nair', percent:95, attended:58, total:61 },
+      { name:'History', teacher:'Dr. Rana', percent:63, attended:38, total:61 }
+    ];
+    const attendanceStatus = (percent) => {
+      if(percent>=85) return {txt:"SAFE",cls:""};
+      if(percent>=75) return {txt:"WARN",cls:"warn"};
+      return {txt:"SHORT",cls:"danger"};
+    };
+    // Fill Subject cards
+    function renderSubjectCards(filter='all') {
+      let html = '';
+      (filter==='all'?subjects:subjects.filter(s=>s.name===filter)).forEach(subj=>{
+        const s = attendanceStatus(subj.percent);
+        html += `<div class="subject-att-card">
+          <div class="subject-att-main">
+            <div class="subject-att-title">${subj.name}</div>
+            <div class="subject-att-teacher">Faculty: ${subj.teacher}</div>
+            <div class="subject-att-stats">Attended: ${subj.attended} / ${subj.total}</div>
+          </div>
+          <div class="subject-att-perc text-end">
+            <span class="attendance-summary-percent" style="font-size:2.0rem">${subj.percent}%</span>
+            <span class="subject-att-status ${s.cls}">${s.txt}</span>
+          </div>
+        </div>`;
+      });
+      document.getElementById('subjectAttendances').innerHTML = html;
+    }
+    function updateOverall() {
+      const totalAtt = subjects.reduce((a,c)=>a+c.attended,0), totalLect = subjects.reduce((a,c)=>a+c.total,0);
+      const percent = Math.round((totalAtt/totalLect)*100);
+      document.getElementById('overallPercent').textContent = percent+'%';
+      const s = attendanceStatus(percent);
+      document.getElementById('overallStatus').textContent = s.txt;
+      document.getElementById('overallStatus').className = 'attendance-summary-status'+(s.cls?' '+s.cls:'');
+    }
+    // Filter bar click
+    document.getElementById('subjectFilters').onclick = function(e){
+      if(e.target.classList.contains('subject-filter-btn')){
+        document.querySelectorAll('.subject-filter-btn').forEach(btn=>btn.classList.remove('active'));
+        e.target.classList.add('active');
+        renderSubjectCards(e.target.dataset.filter);
+        renderAttendanceTable(e.target.dataset.filter);
+      }
+    };
+    // Calendar (flatpickr)
+    flatpickr("#attendanceDatepicker", {
+      mode:"range",
+      onChange:function(selectedDates){
+        renderAttendanceTable(document.querySelector('.subject-filter-btn.active').dataset.filter, selectedDates);
+      }
+    });
+    // Fake attendance entry data
+    const allAttendance = [];
+    const statuses = ["Present","Absent","Late","Excused"];
+    for(let i=1;i<=30;i++){
+      allAttendance.push({date:`2025-10-${i.toString().padStart(2,'0')}`,subject:"Maths",period:"8:00-8:50",status:statuses[Math.floor(Math.random()*4)],remarks:""});
+      allAttendance.push({date:`2025-10-${i.toString().padStart(2,'0')}`,subject:"English",period:"9:00-9:50",status:"Present",remarks:""});
+      allAttendance.push({date:`2025-10-${i.toString().padStart(2,'0')}`,subject:"Physics",period:"10:00-10:50",status:Math.random()>0.12?"Present":"Absent",remarks:""});
+      allAttendance.push({date:`2025-10-${i.toString().padStart(2,'0')}`,subject:"Computer Science",period:"12:00-12:50",status:"Present",remarks:""});
+      allAttendance.push({date:`2025-10-${i.toString().padStart(2,'0')}`,subject:"History",period:"13:00-13:50",status:["Present","Late"][Math.floor(Math.random()*2)],remarks:""});
+    }
+    // Fill attendance table
+    function renderAttendanceTable(subjectFilter='all', dateRange=null) {
+      let rows = '';
+      let arr = allAttendance;
+      if(subjectFilter!=='all') arr = arr.filter(x=>x.subject===subjectFilter);
+      if(dateRange && dateRange.length) {
+        const start = dateRange[0] ? new Date(dateRange[0]) : null, end = dateRange[1] ? new Date(dateRange[1]) : null;
+        arr = arr.filter(x=>{
+          const d = new Date(x.date);
+          return (!start||d>=start) && (!end||d<=end);
+        });
+      }
+      if(arr.length===0) rows = "<tr><td colspan='5'>No records found.</td></tr>";
+      else arr.forEach(rec=>{
+        let statusClass = rec.status=="Present"?"table-status-safe":rec.status=="Late"?"table-status-warn":"";
+        if(rec.status=="Absent") statusClass = "table-status-danger";
+        rows += `<tr>
+          <td>${rec.date}</td>
+          <td>${rec.subject}</td>
+          <td>${rec.period}</td>
+          <td class="${statusClass}">${rec.status}</td>
+          <td>${rec.remarks||""}</td>
+        </tr>`;
+      });
+      document.getElementById('attendanceTableBody').innerHTML = rows;
+    }
+    // Initial
+    renderSubjectCards();
+    updateOverall();
+    renderAttendanceTable();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</body>
+</html>
